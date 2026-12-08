@@ -1,0 +1,31 @@
+export default {
+  "surah": 88,
+  "ayahs": [
+    {"n":1,"text":"Geldimi sana o Gaşiye hadîsi"},
+    {"n":2,"text":"Bir takım yüzler o gün eğilmiş zillete düşmüştür"},
+    {"n":3,"text":"Çalışmış fakat boşuna yorulmuştur"},
+    {"n":4,"text":"Kızışmış bir yaslanırlar"},
+    {"n":5,"text":"Kızgın bir menba'dan sulanırlar"},
+    {"n":6,"text":"Yiyecekleri yok ancak bir darî'"},
+    {"n":7,"text":"Ne besler ne açlıktan kurtarır"},
+    {"n":8,"text":"Bir takım yüzler de o gün mes'uddur"},
+    {"n":9,"text":"Sayinden hoşnuddur"},
+    {"n":10,"text":"Yüksek bir Cennette"},
+    {"n":11,"text":"Ki onda lağviyyattan bir kelime işidilmez"},
+    {"n":12,"text":"Onda carî bir menba'"},
+    {"n":13,"text":"Onda yüksek serîrler"},
+    {"n":14,"text":"Konulmuş küpler"},
+    {"n":15,"text":"Dizilmiş koltuklar, yastıklar"},
+    {"n":16,"text":"serilmiş nefîs döşemeler"},
+    {"n":17,"text":"Ya hâlâ bakmazlar mı o deveye: nasıl yaratılmış?"},
+    {"n":18,"text":"Ve o göğe: nasıl kaldırılmış?"},
+    {"n":19,"text":"Ve o dağlara: nasıl dikilmiş?"},
+    {"n":20,"text":"Ve o Arza nasıl satıhlanmış?"},
+    {"n":21,"text":"haydi ıhtar et; sen şimdi sırf bir ögütçüsün"},
+    {"n":22,"text":"Üzerlerine musallat değilsin"},
+    {"n":23,"text":"Ancak tersine giden ve küfr eden başka"},
+    {"n":24,"text":"Ki Allah onları en büyük azâb ile ta'zib edecek"},
+    {"n":25,"text":"Muhakkak onlar döne dolaşa bize gelecekler"},
+    {"n":26,"text":"Sonrada muhakkak bize hisab verecekler"}
+  ]
+}

@@ -31,7 +31,8 @@ export function migratePreferences(storage) {
   }
 }
 
-/** Gespeicherte Übersetzung: Türkisch fällt auf Deutsch zurück, sonst Aus oder Deutsch. */
+/** Gespeicherte Übersetzung. Der alte Wert tr bleibt Deutsch. */
 export function translationChoice(stored) {
+  if (stored === "elmalili") return "elmalili";
   return stored === "de" || stored === "tr" ? "de" : "off";
 }

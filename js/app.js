@@ -1,6 +1,7 @@
 import { findActiveWordRange, isAllowedAudioUrl } from "./quran-timing.js";
 import { foldTurkish } from "./fold.js";
 import { fetchSurahRecitation } from "./quran-api.js";
+import { indexElmalili, loadElmaliliSurah } from "./elmalili.js";
 import { LEGACY_PREFIX, STORE_PREFIX, migratePreferences, translationChoice } from "./preferences.js";
 import { SURAHS } from "./surahs.js";
 import { DEFAULT_RECITER_ID, RECITERS } from "./reciters.js";
@@ -15,6 +16,7 @@ const state = {
     chapter: null,
     reciterId: DEFAULT_RECITER_ID,
     translation: "off",
+    elmalili: null,
     verses: [],
     index: 0,
     generation: 0,
@@ -137,7 +139,7 @@ function fillReciters() {
 }
 
 function updateTranslationButtons() {
-  for (const value of ["off", "de"]) {
+  for (const value of ["off", "de", "elmalili"]) {
     const button = $(`translation-${value}`);
     const on = state.quran.translation === value;
     button.setAttribute("aria-pressed", on ? "true" : "false");
@@ -164,6 +166,39 @@ function setSurahListOpen(open) {
   button.textContent = open ? "Schließen" : "Suren";
 }
 
+function ayahButton(verse, index) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ayah";
+  button.addEventListener("click", () => playAyah(index));
+  const arabic = document.createElement("span");
+  arabic.className = "ayah-arabic";
+  arabic.lang = "ar";
+  arabic.dir = "rtl";
+  verse.words.forEach((word, wordIndex) => {
+    const span = document.createElement("span");
+    span.className = "word";
+    span.dataset.word = String(wordIndex);
+    span.textContent = word.text;
+    arabic.append(span);
+  });
+  const number = document.createElement("span");
+  number.className = "ayah-no";
+  number.textContent = String(verse.number);
+  arabic.append(number);
+  button.append(arabic);
+  return button;
+}
+
+function translationLine(lang, text) {
+  const line = document.createElement("span");
+  line.className = "ayah-tr";
+  line.lang = lang;
+  line.dir = "ltr";
+  line.textContent = text;
+  return line;
+}
+
 function renderAyahs() {
   const stage = $("quran-stage");
   stage.dataset.activeIndex = "";
@@ -172,37 +207,41 @@ function renderAyahs() {
   padTop.className = "stage-pad";
   stage.append(padTop);
   const translation = state.quran.translation;
-  state.quran.verses.forEach((verse, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "ayah";
-    button.addEventListener("click", () => playAyah(index));
-    const arabic = document.createElement("span");
-    arabic.className = "ayah-arabic";
-    arabic.lang = "ar";
-    arabic.dir = "rtl";
-    verse.words.forEach((word, wordIndex) => {
-      const span = document.createElement("span");
-      span.className = "word";
-      span.dataset.word = String(wordIndex);
-      span.textContent = word.text;
-      arabic.append(span);
-    });
-    const number = document.createElement("span");
-    number.className = "ayah-no";
-    number.textContent = String(verse.number);
-    arabic.append(number);
-    button.append(arabic);
+  const meal = state.quran.elmalili;
+  const verses = state.quran.verses;
+  let index = 0;
+  while (index < verses.length) {
+    const verse = verses[index];
+    const info = translation === "elmalili" && meal ? meal.get(verse.number) : null;
+    if (info && info.to > info.from && verse.number === info.from) {
+      const block = document.createElement("div");
+      block.className = "ayah-block";
+      let cursor = index;
+      while (cursor < verses.length && verses[cursor].number <= info.to) {
+        block.append(ayahButton(verses[cursor], cursor));
+        cursor += 1;
+      }
+      const line = document.createElement("p");
+      line.className = "ayah-tr";
+      line.lang = "tr";
+      line.dir = "ltr";
+      line.textContent = info.text || "Keine Übersetzung vorhanden.";
+      const first = index;
+      line.addEventListener("click", () => playAyah(first));
+      block.append(line);
+      stage.append(block);
+      index = cursor;
+      continue;
+    }
+    const button = ayahButton(verse, index);
     if (translation === "de") {
-      const text = document.createElement("span");
-      text.className = "ayah-tr";
-      text.lang = "de";
-      text.dir = "ltr";
-      text.textContent = verse.translations.de || "Keine Übersetzung vorhanden.";
-      button.append(text);
+      button.append(translationLine("de", verse.translations.de || "Keine Übersetzung vorhanden."));
+    } else if (translation === "elmalili") {
+      button.append(translationLine("tr", info?.text || "Keine Übersetzung vorhanden."));
     }
     stage.append(button);
-  });
+    index += 1;
+  }
   const padBottom = document.createElement("div");
   padBottom.className = "stage-pad";
   stage.append(padBottom);
@@ -235,6 +274,9 @@ function highlightQuran(forceScroll = false) {
       word.classList.toggle("is-current", Boolean(current));
     });
   });
+  stage.querySelectorAll(".ayah-block").forEach((block) => {
+    block.classList.toggle("has-active", Boolean(block.querySelector(".ayah.active")));
+  });
   if (forceScroll || stage.dataset.activeIndex !== String(index)) {
     stage.dataset.activeIndex = String(index);
     if (activeEl) centerInStage(stage, activeEl, forceScroll ? "auto" : "smooth");
@@ -255,14 +297,25 @@ async function loadChapter({ keepIndex = false } = {}) {
       verses = await fetchSurahRecitation(chapter, reciterId);
       state.quran.cache.set(key, verses);
     }
+    let meal = null;
+    let mealFailed = false;
+    if (state.quran.translation === "elmalili") {
+      try {
+        meal = indexElmalili(await loadElmaliliSurah(chapter));
+      } catch {
+        mealFailed = true;
+      }
+    }
     if (generation !== state.quran.generation) return;
     state.quran.verses = verses;
+    state.quran.elmalili = meal;
     if (!keepIndex) state.quran.index = 0;
     else state.quran.index = Math.min(state.quran.index, Math.max(0, verses.length - 1));
     renderAyahs();
     updateQuranTransport();
     const withSegments = verses.some((verse) => verse.segments?.length);
     if (!verses.length) setStatus("Diese Sure enthält keine Verse.", "error");
+    else if (mealFailed) setStatus("Die türkische Übersetzung konnte nicht geladen werden.", "error");
     else if (!withSegments) setStatus("Kein Wort-Timing für diesen Rezitator. Der Vers wird trotzdem hervorgehoben.", "note");
     else setStatus("");
   } catch (error) {
@@ -419,6 +472,26 @@ function onFocusPointer(event) {
   showFocusChrome();
 }
 
+async function chooseTranslation(value) {
+  const chapter = state.quran.chapter;
+  state.quran.translation = value;
+  writeStore("translation", value);
+  updateTranslationButtons();
+  if (value === "elmalili" && chapter) {
+    try {
+      const meal = indexElmalili(await loadElmaliliSurah(chapter));
+      if (state.quran.translation !== "elmalili" || state.quran.chapter !== chapter) return;
+      state.quran.elmalili = meal;
+    } catch {
+      if (state.quran.translation === "elmalili") {
+        setStatus("Die türkische Übersetzung konnte nicht geladen werden.", "error");
+      }
+      return;
+    }
+  }
+  if (state.quran.verses.length) renderAyahs();
+}
+
 function bind() {
   $("offset-minus").addEventListener("click", () => setOffset(state.offset - 0.5));
   $("offset-plus").addEventListener("click", () => setOffset(state.offset + 0.5));
@@ -450,12 +523,9 @@ function bind() {
     writeStore("reciter", id);
     if (state.quran.chapter) loadChapter({ keepIndex: true });
   });
-  for (const value of ["off", "de"]) {
+  for (const value of ["off", "de", "elmalili"]) {
     $(`translation-${value}`).addEventListener("click", () => {
-      state.quran.translation = value;
-      writeStore("translation", value);
-      updateTranslationButtons();
-      if (state.quran.verses.length) renderAyahs();
+      chooseTranslation(value);
     });
   }
   $("quran-play").addEventListener("click", toggleQuranPlay);

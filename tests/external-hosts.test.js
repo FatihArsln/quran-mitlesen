@@ -4,11 +4,17 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 const root = path.resolve(import.meta.dirname, "..");
-const SCAN = ["index.html", "css", "js", "scripts"];
+const SCAN = ["index.html", "css", "js"];
+const SCRIPTS = "scripts";
 const ALLOWED = new Set([
   "api.quran.com",
   "verses.quran.com",
   "mirrors.quranicaudio.com",
+]);
+const SCRIPT_HOSTS = new Set([
+  ...ALLOWED,
+  "www.kuran-meali.com.tr",
+  "archive.org",
 ]);
 const FORBIDDEN = ["youtube.com", "youtu.be", "ytimg.com", "lrclib.net", "googleapis.com", "gstatic.com"];
 
@@ -26,23 +32,30 @@ function filesIn(relative) {
   return out;
 }
 
+function hostHits(relative, allowed) {
+  const hits = [];
+  if (!fs.existsSync(path.join(root, relative))) return hits;
+  for (const file of filesIn(relative)) {
+    const text = fs.readFileSync(file, "utf8");
+    const lowered = text.toLowerCase();
+    for (const needle of FORBIDDEN) {
+      if (lowered.includes(needle)) hits.push(`${path.relative(root, file)} enthält ${needle}`);
+    }
+    for (const match of text.matchAll(/https?:\/\/([^/"'\s)]+)/g)) {
+      const host = match[1].toLowerCase().replace(/[;,]+$/, "");
+      if (!allowed.has(host)) hits.push(`${path.relative(root, file)} → ${host}`);
+    }
+  }
+  return hits;
+}
+
 describe("Keine fremden Hosts", () => {
   it("lässt in der Seite nur Quran.com zu", () => {
-    const hits = [];
-    for (const relative of SCAN) {
-      if (!fs.existsSync(path.join(root, relative))) continue;
-      for (const file of filesIn(relative)) {
-        const text = fs.readFileSync(file, "utf8");
-        const lowered = text.toLowerCase();
-        for (const needle of FORBIDDEN) {
-          if (lowered.includes(needle)) hits.push(`${path.relative(root, file)} enthält ${needle}`);
-        }
-        for (const match of text.matchAll(/https?:\/\/([^/"'\s)]+)/g)) {
-          const host = match[1].toLowerCase().replace(/[;,]+$/, "");
-          if (!ALLOWED.has(host)) hits.push(`${path.relative(root, file)} → ${host}`);
-        }
-      }
-    }
+    const hits = SCAN.flatMap((relative) => hostHits(relative, ALLOWED));
     assert.deepEqual(hits, []);
+  });
+
+  it("erwähnt in den Abrufskripten nur die Textquelle", () => {
+    assert.deepEqual(hostHits(SCRIPTS, SCRIPT_HOSTS), []);
   });
 });

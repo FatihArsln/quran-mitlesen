@@ -16,6 +16,8 @@ const DOC_HOSTS = new Set([
   "www.ldi.nrw.de",
   "www.cloudflare.com",
   "bunny.net",
+  "www.kuran-meali.com.tr",
+  "archive.org",
 ]);
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
@@ -61,6 +63,8 @@ describe("Rechtstexte", () => {
       "quran-mitlesen.offset",
       "quran-mitlesen.reciter",
       "quran-mitlesen.translation",
+      "elmalili",
+      "Die türkische Übersetzung wird nicht bei Quran.com abgefragt.",
       "Beim Laden einer Sure wird Ihre IP-Adresse an die Quran Foundation (USA) übermittelt.",
       "Ein Angemessenheitsbeschluss oder geeignete Garantien für diese Übermittlung sind mir nicht bekannt.",
       "Die Übermittlung erfolgt nur, wenn Sie eine Sure laden oder abspielen.",
@@ -102,6 +106,10 @@ describe("Rechtstexte", () => {
       "Frank Bubenheim",
       "Nadeem Elyas",
       "Anzeige über die Quran.com API (Ressource 27).",
+      "Türkçe: Elmalılı Muhammed Hamdi Yazır (1878–1942), Hak Dini Kur'an Dili, Erstausgabe Istanbul 1935–1938. Originaltext (nicht vereinfacht / sadeleştirilmemiş). Der Autor ist 1942 gestorben; das Werk ist gemeinfrei.",
+      "elmaliliorj",
+      "https://archive.org/details/ElmaliliKuranTefsiri",
+      "https://www.kuran-meali.com.tr/",
       "König-Fahd-Komplex zum Druck vom Qur'an in Medina",
       "King Fahd Complex for the Printing of the Holy Qur'an",
       "Mishari Rashid al-Afasy",

@@ -1,0 +1,33 @@
+export default {
+  "surah": 71,
+  "ayahs": [
+    {"n":1,"text":"Haberiniz olsun ki biz Nuhu kavmına gönderdik, kavmını inzar et diye, gelmezden evvel onlara bir azâbı elîm"},
+    {"n":2,"text":"Dedi ki: ey kavmım! Haberiniz olsun ben size açık bir nezîrim"},
+    {"n":3,"text":"Şöyle ki Allaha kulluk edin ve ona korunun ve bana itaat eyleyin"},
+    {"n":4,"text":"Günahlarınızdan size mağfiret buyursun ve sizi müsemma bir ecele kadar te'hîr eylesin, muhakkak ki Allahın takdir eylediği ecel gelince te'hîr olunmaz eğer bilseidiniz!"},
+    {"n":5,"text":"Dedi ki ya rab! Ben kavmımı gece gündüz da'vet ettim"},
+    {"n":6,"text":"Fakat benim çağırmam onlara firardan başka bir şey artırmadı"},
+    {"n":7,"text":"Ve ben onları mağfiret buyurman için her da'vet ettiğimde onlar parmaklarını kulaklarına tıkadılar ve esvablarına büründüler ve ısrar ettiler ve kibirlendikçe kibirlendiler"},
+    {"n":8,"text":"Sonra ben onları yüksek sesle çağırdım"},
+    {"n":9,"text":"Sonra hem i'lâm ederek söyledim onlara hem gizli gizli söyledim"},
+    {"n":10,"text":"Gelin dedim: rabbınızın mağfiretini isteyin, çünkü, o, mağfireti çok bir gaffardır"},
+    {"n":11,"text":"Bol hayır ile üzerinize semayı salsın"},
+    {"n":12,"text":"Ve size mallar ve oğullarla imdad eylesin, ve sizin için Cennetler yapsın, sizin için ırmaklar yapsın"},
+    {"n":13,"text":"Neye siz ummazsınız Allah için bir vakar"},
+    {"n":14,"text":"Yaratmış iken o sizi tavır tavır bu tavra kadar"},
+    {"n":15,"text":"Görmediniz mi nasıl yaratmış Allah yedi Semayı uygun tabaka tabaka?"},
+    {"n":16,"text":"Kameri kılmış içlerinde bir nur, güneşi de kılmış bir lâmba"},
+    {"n":17,"text":"Ve Allah yetiştirdi sizi Arzdan nebat tarziyle"},
+    {"n":18,"text":"Sonra sizi onda geri çevirecek ve çıkaracak sizi bir çıkarış daha"},
+    {"n":19,"text":"Ve Allah sizin için Arzı bir sergi yapmıştır"},
+    {"n":20,"text":"Gidesiniz diye ondan geniş geniş yollarda"},
+    {"n":21,"text":"Nuh dediki: yarab! Ma'lûmun onlar bana ısyan ettiler ve malı ve veledi kendisine hasardan başka bir şey arttırmıyan kimsenin ardınca gittiler"},
+    {"n":22,"text":"Ve büyük büyük mekre giriştiler"},
+    {"n":23,"text":"Ve sakın ilâhlarınızı bırakmayın ve sakın bırakmayın ne Veddi, ne Suvâı, ne de Yeğûsü ve Ye'ûku ve Nesri dediler"},
+    {"n":24,"text":"Ve çoğunu şaşırttılar, sen de zalimleri artırma ancak şaşkınlıkca artır"},
+    {"n":25,"text":"Bir çok hatîatlarından dolayı suya boğuldularda ateşe atıldılar ve kendilerine Allahın dûnünden yardımcılar bulamadılar"},
+    {"n":26,"text":"Nuh demiştiki: yarab, bırakma yeryüzünde kâfirlerden bir deyyar"},
+    {"n":27,"text":"Zira sen onları bırakırsan kullarını yoldan çıkarıyorlar, ve nankör facirden başka da doğurmuyorlar"},
+    {"n":28,"text":"Yarab! Mağfiret buyur bana, ve babama anama, mü'min olarak evime girene ve bütün mü'minîn, ve mü'minâta, zalimleri ise artırma ancak helâkça artır"}
+  ]
+}

@@ -49,4 +49,14 @@ describe("Gespeicherte Einstellungen", () => {
     assert.equal(translationChoice("off"), "off");
     assert.equal(translationChoice(null), "off");
   });
+
+  it("behält die Originalmehl von Elmalılı", () => {
+    const storage = memoryStorage({
+      [`${STORE_PREFIX}translation`]: "elmalili",
+    });
+    migratePreferences(storage);
+    assert.equal(storage.data[`${STORE_PREFIX}translation`], "elmalili");
+    assert.equal(translationChoice("elmalili"), "elmalili");
+    assert.equal(translationChoice("tr"), "de");
+  });
 });
