@@ -88,7 +88,11 @@ describe("Rechtstexte", () => {
     assert.equal(/youtube|lrclib|googleapis|gstatic|analytics|cookie-banner/i.test(text), false);
     assert.equal(text.includes("Art. 49"), false);
     assert.equal(text.includes("Diyanet"), false);
-    assert.equal(text.includes("tesla-karaoke"), false);
+    assert.ok(
+      text.includes(
+        "zuvor gespeicherte Einstellungen unter den alten Schlüsseln <code>tesla-karaoke.*</code> werden einmalig in <code>quran-mitlesen.*</code> übernommen und die alten Schlüssel entfernt",
+      ),
+    );
   });
 
   it("nennt Übersetzungen, Rezitatoren und die OFL-Schriften", () => {
@@ -98,6 +102,8 @@ describe("Rechtstexte", () => {
       "Frank Bubenheim",
       "Nadeem Elyas",
       "Anzeige über die Quran.com API (Ressource 27).",
+      "König-Fahd-Komplex zum Druck vom Qur'an in Medina",
+      "King Fahd Complex for the Printing of the Holy Qur'an",
       "Mishari Rashid al-Afasy",
       "Mahmud Khalil al-Husary",
       "Manrope",
@@ -123,6 +129,10 @@ describe("Rechtstexte", () => {
     assert.match(index, /href="\.\/impressum\.html"/);
     assert.match(index, /href="\.\/datenschutz\.html"/);
     assert.match(index, /href="\.\/quellen\.html"/);
+    assert.equal(fs.existsSync(path.join(root, "favicon.ico")), true);
+    for (const name of ["index.html", "impressum.html", "datenschutz.html", "quellen.html"]) {
+      assert.match(read(name), /rel="icon" href="\.\/favicon\.ico"/);
+    }
     for (const name of ["impressum.html", "datenschutz.html", "quellen.html", "index.html"]) {
       const text = read(name);
       assert.ok(text.includes(CSP), `${name} CSP`);

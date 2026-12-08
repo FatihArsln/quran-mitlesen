@@ -81,6 +81,9 @@ describe("Vollbild und Netz", () => {
       });
       await page.goto(site.url);
       assert.equal(await page.title(), "Quran Mitlesen");
+      const icon = await page.request.get(new URL("favicon.ico", site.url).href);
+      assert.equal(icon.status(), 200);
+      assert.match(icon.headers()["content-type"] || "", /icon/);
       assert.equal(await page.locator("#translation-tr").count(), 0);
       assert.equal(await page.locator("#translation-de").getAttribute("aria-pressed"), "true");
       assert.equal(await page.locator("#offset-value").textContent(), "+1,5 s");
