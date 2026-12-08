@@ -1,0 +1,503 @@
+import { findActiveWordRange, isAllowedAudioUrl } from "./quran-timing.js";
+import { foldTurkish } from "./fold.js";
+import { fetchSurahRecitation } from "./quran-api.js";
+import { LEGACY_PREFIX, STORE_PREFIX, migratePreferences, translationChoice } from "./preferences.js";
+import { SURAHS } from "./surahs.js";
+import { DEFAULT_RECITER_ID, RECITERS } from "./reciters.js";
+
+const OFFSET_LIMIT = 15;
+
+const $ = (id) => document.getElementById(id);
+
+const state = {
+  offset: 0,
+  quran: {
+    chapter: null,
+    reciterId: DEFAULT_RECITER_ID,
+    translation: "off",
+    verses: [],
+    index: 0,
+    generation: 0,
+    audio: new Audio(),
+    cache: new Map(),
+  },
+};
+
+function readStore(name) {
+  try {
+    return localStorage.getItem(STORE_PREFIX + name);
+  } catch {
+    return null;
+  }
+}
+
+function writeStore(name, value) {
+  try {
+    localStorage.setItem(STORE_PREFIX + name, String(value));
+    localStorage.removeItem(LEGACY_PREFIX + name);
+  } catch {
+    /* Privater Modus */
+  }
+}
+
+function formatOffset(seconds) {
+  const sign = seconds > 0 ? "+" : seconds < 0 ? "−" : "";
+  const abs = Math.abs(seconds).toFixed(1).replace(".", ",");
+  return `${sign}${abs} s`;
+}
+
+function setStatus(message, kind = "") {
+  const el = $("status");
+  el.textContent = message || "";
+  el.className = `status${kind ? ` is-${kind}` : ""}${message ? "" : " is-empty"}`;
+}
+
+function setOffset(next) {
+  const rounded = Math.round(next * 10) / 10;
+  state.offset = Math.min(OFFSET_LIMIT, Math.max(-OFFSET_LIMIT, rounded));
+  writeStore("offset", state.offset);
+  $("offset-value").textContent = formatOffset(state.offset);
+  $("quran-stage").dataset.activeIndex = "";
+}
+
+function centerInStage(stage, element, behavior) {
+  const top = element.offsetTop - stage.clientHeight / 2 + element.clientHeight / 2;
+  stage.scrollTo({ top: Math.max(0, top), behavior });
+}
+
+function surahById(id) {
+  return SURAHS.find((surah) => surah.id === id) || null;
+}
+
+function surahVisible(surah, query) {
+  if (!query) return true;
+  if (String(surah.id) === query) return true;
+  if (surah.arabic.includes(query)) return true;
+  const folded = foldTurkish(query);
+  return [surah.turkish, surah.german, surah.simple].some((value) => foldTurkish(value).includes(folded));
+}
+
+function renderSurahList() {
+  const query = $("surah-filter").value.trim();
+  const list = $("surah-list");
+  list.replaceChildren();
+  for (const surah of SURAHS) {
+    if (!surahVisible(surah, query)) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "surah";
+    button.id = `surah-${surah.id}`;
+    button.setAttribute("aria-pressed", state.quran.chapter === surah.id ? "true" : "false");
+    const number = document.createElement("span");
+    number.className = "surah-no";
+    number.textContent = String(surah.id);
+    const arabic = document.createElement("span");
+    arabic.className = "surah-ar";
+    arabic.lang = "ar";
+    arabic.dir = "rtl";
+    arabic.textContent = surah.arabic;
+    const names = document.createElement("span");
+    names.className = "surah-names";
+    names.textContent = `${surah.turkish} · ${surah.german}`;
+    button.append(number, arabic, names);
+    button.addEventListener("click", () => {
+      selectSurah(surah.id);
+    });
+    list.append(button);
+  }
+}
+
+function renderChapterHeading(surah) {
+  const heading = $("quran-heading");
+  heading.replaceChildren();
+  if (!surah) {
+    heading.textContent = "Sure wählen";
+    return;
+  }
+  const arabic = document.createElement("span");
+  arabic.lang = "ar";
+  arabic.dir = "rtl";
+  arabic.className = "heading-ar";
+  arabic.textContent = surah.arabic;
+  const latin = document.createElement("span");
+  latin.textContent = `${surah.id} · ${surah.turkish} · ${surah.german}`;
+  heading.append(arabic, latin);
+}
+
+function fillReciters() {
+  const select = $("reciter");
+  select.replaceChildren();
+  for (const reciter of RECITERS) {
+    const option = document.createElement("option");
+    option.value = String(reciter.id);
+    option.textContent = reciter.name;
+    select.append(option);
+  }
+  select.value = String(state.quran.reciterId);
+}
+
+function updateTranslationButtons() {
+  for (const value of ["off", "de"]) {
+    const button = $(`translation-${value}`);
+    const on = state.quran.translation === value;
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+
+function updateQuranTransport() {
+  const has = state.quran.verses.length > 0;
+  $("quran-play").disabled = !has;
+  $("quran-prev").disabled = !has || state.quran.index <= 0;
+  $("quran-next").disabled = !has || state.quran.index >= state.quran.verses.length - 1;
+  const playing = has && !state.quran.audio.paused && !state.quran.audio.ended;
+  $("quran-play").textContent = playing ? "Pause" : "Abspielen";
+  updateFocusPauseLabel();
+}
+
+const NARROW_LAYOUT = window.matchMedia("(max-width: 1280px)");
+
+function setSurahListOpen(open) {
+  $("surah-rail").classList.toggle("is-collapsed", !open);
+  const button = $("surah-toggle");
+  button.setAttribute("aria-expanded", open ? "true" : "false");
+  button.setAttribute("aria-pressed", open ? "true" : "false");
+  button.textContent = open ? "Schließen" : "Suren";
+}
+
+function renderAyahs() {
+  const stage = $("quran-stage");
+  stage.dataset.activeIndex = "";
+  stage.replaceChildren();
+  const padTop = document.createElement("div");
+  padTop.className = "stage-pad";
+  stage.append(padTop);
+  const translation = state.quran.translation;
+  state.quran.verses.forEach((verse, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ayah";
+    button.addEventListener("click", () => playAyah(index));
+    const arabic = document.createElement("span");
+    arabic.className = "ayah-arabic";
+    arabic.lang = "ar";
+    arabic.dir = "rtl";
+    verse.words.forEach((word, wordIndex) => {
+      const span = document.createElement("span");
+      span.className = "word";
+      span.dataset.word = String(wordIndex);
+      span.textContent = word.text;
+      arabic.append(span);
+    });
+    const number = document.createElement("span");
+    number.className = "ayah-no";
+    number.textContent = String(verse.number);
+    arabic.append(number);
+    button.append(arabic);
+    if (translation === "de") {
+      const text = document.createElement("span");
+      text.className = "ayah-tr";
+      text.lang = "de";
+      text.dir = "ltr";
+      text.textContent = verse.translations.de || "Keine Übersetzung vorhanden.";
+      button.append(text);
+    }
+    stage.append(button);
+  });
+  const padBottom = document.createElement("div");
+  padBottom.className = "stage-pad";
+  stage.append(padBottom);
+  highlightQuran(true);
+}
+
+function highlightQuran(forceScroll = false) {
+  const stage = $("quran-stage");
+  const verses = state.quran.verses;
+  if (!verses.length) return;
+  const index = Math.min(state.quran.index, verses.length - 1);
+  const verse = verses[index];
+  const audio = state.quran.audio;
+  const sameSource = audio.src && verse.audioUrl && audio.src === new URL(verse.audioUrl, location.href).href;
+  let range = null;
+  if (verse.segments?.length && sameSource) {
+    const ms = audio.currentTime * 1000 + state.offset * 1000;
+    range = findActiveWordRange(verse.segments, ms);
+  }
+  const cards = [...stage.querySelectorAll(".ayah")];
+  let activeEl = null;
+  cards.forEach((card, cardIndex) => {
+    const on = cardIndex === index;
+    card.classList.toggle("active", on);
+    card.classList.toggle("near", Math.abs(cardIndex - index) === 1);
+    card.setAttribute("aria-current", on ? "true" : "false");
+    if (on) activeEl = card;
+    card.querySelectorAll(".word").forEach((word, wordIndex) => {
+      const current = on && range && wordIndex >= range.from && wordIndex < range.to;
+      word.classList.toggle("is-current", Boolean(current));
+    });
+  });
+  if (forceScroll || stage.dataset.activeIndex !== String(index)) {
+    stage.dataset.activeIndex = String(index);
+    if (activeEl) centerInStage(stage, activeEl, forceScroll ? "auto" : "smooth");
+  }
+}
+
+async function loadChapter({ keepIndex = false } = {}) {
+  const chapter = state.quran.chapter;
+  if (!chapter) return;
+  const generation = ++state.quran.generation;
+  const reciterId = state.quran.reciterId;
+  const key = `${chapter}:${reciterId}`;
+  setStatus("Sure wird geladen…", "busy");
+  state.quran.audio.pause();
+  try {
+    let verses = state.quran.cache.get(key);
+    if (!verses) {
+      verses = await fetchSurahRecitation(chapter, reciterId);
+      state.quran.cache.set(key, verses);
+    }
+    if (generation !== state.quran.generation) return;
+    state.quran.verses = verses;
+    if (!keepIndex) state.quran.index = 0;
+    else state.quran.index = Math.min(state.quran.index, Math.max(0, verses.length - 1));
+    renderAyahs();
+    updateQuranTransport();
+    const withSegments = verses.some((verse) => verse.segments?.length);
+    if (!verses.length) setStatus("Diese Sure enthält keine Verse.", "error");
+    else if (!withSegments) setStatus("Kein Wort-Timing für diesen Rezitator. Der Vers wird trotzdem hervorgehoben.", "note");
+    else setStatus("");
+  } catch (error) {
+    if (generation !== state.quran.generation) return;
+    const message = error?.code === "rate"
+      ? "Quran.com ist gerade überlastet. Bitte kurz warten."
+      : "Die Sure konnte nicht geladen werden. Bitte die Verbindung prüfen.";
+    setStatus(message, "error");
+  }
+}
+
+async function selectSurah(id) {
+  state.quran.chapter = id;
+  renderSurahList();
+  renderChapterHeading(surahById(id));
+  if (NARROW_LAYOUT.matches) setSurahListOpen(false);
+  await loadChapter();
+}
+
+function playAyah(index) {
+  const verse = state.quran.verses[index];
+  if (!verse) return;
+  if (!isAllowedAudioUrl(verse.audioUrl)) {
+    setStatus("Die Audiodatei liegt nicht auf einem zugelassenen Server und wird nicht abgespielt.", "error");
+    return;
+  }
+  state.quran.index = index;
+  const audio = state.quran.audio;
+  const absolute = new URL(verse.audioUrl, location.href).href;
+  if (audio.src !== absolute) {
+    audio.src = verse.audioUrl;
+    audio.currentTime = 0;
+  } else if (audio.ended) {
+    audio.currentTime = 0;
+  }
+  highlightQuran(true);
+  const played = audio.play();
+  if (played?.catch) {
+    played.catch(() => {
+      setStatus("Wiedergabe wurde blockiert. Bitte erneut auf Abspielen tippen.", "error");
+    });
+  }
+  updateQuranTransport();
+}
+
+function toggleQuranPlay() {
+  if (!state.quran.verses.length) return;
+  const audio = state.quran.audio;
+  if (!audio.paused && !audio.ended) {
+    audio.pause();
+    updateQuranTransport();
+    return;
+  }
+  playAyah(state.quran.index || 0);
+}
+
+function stepAyah(delta) {
+  const next = state.quran.index + delta;
+  if (next < 0 || next >= state.quran.verses.length) return;
+  playAyah(next);
+}
+
+function tickQuran() {
+  if (!state.quran.verses.length) return;
+  highlightQuran(false);
+  updateQuranTransport();
+}
+
+let focusChromeTimer = 0;
+
+function recenterActive() {
+  const stage = $("quran-stage");
+  if (stage) stage.dataset.activeIndex = "";
+  if (state.quran.verses.length) highlightQuran(true);
+}
+
+function playbackIsRunning() {
+  const audio = state.quran.audio;
+  return Boolean(audio?.src) && !audio.paused && !audio.ended;
+}
+
+function updateFocusPauseLabel() {
+  const button = $("focus-pause");
+  if (!button) return;
+  button.textContent = playbackIsRunning() ? "Pause" : "Weiter";
+}
+
+function hideFocusChrome() {
+  clearTimeout(focusChromeTimer);
+  focusChromeTimer = 0;
+  $("focus-chrome").hidden = true;
+}
+
+function showFocusChrome() {
+  if (!document.body.classList.contains("is-focus")) return;
+  const bar = $("focus-chrome");
+  bar.hidden = false;
+  updateFocusPauseLabel();
+  clearTimeout(focusChromeTimer);
+  focusChromeTimer = setTimeout(() => {
+    bar.hidden = true;
+    focusChromeTimer = 0;
+  }, 3000);
+}
+
+function enterFocus() {
+  document.body.classList.add("is-focus");
+  hideFocusChrome();
+  updateFullscreenButton();
+  recenterActive();
+  const root = document.documentElement;
+  if (!document.fullscreenElement && typeof root.requestFullscreen === "function") {
+    const pending = root.requestFullscreen();
+    pending?.catch?.(() => {
+      /* Tesla-Browser: die CSS-Ansicht bleibt auch ohne Fullscreen-API. */
+    });
+  }
+}
+
+function exitFocus() {
+  document.body.classList.remove("is-focus");
+  hideFocusChrome();
+  updateFullscreenButton();
+  recenterActive();
+  if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+    const pending = document.exitFullscreen();
+    pending?.catch?.(() => {});
+  }
+}
+
+function toggleFullscreen() {
+  if (document.body.classList.contains("is-focus")) exitFocus();
+  else enterFocus();
+}
+
+function updateFullscreenButton() {
+  const on = document.body.classList.contains("is-focus");
+  $("fullscreen").textContent = on ? "Beenden" : "Vollbild";
+  $("fullscreen").setAttribute("aria-pressed", on ? "true" : "false");
+}
+
+function toggleFocusPlayback() {
+  toggleQuranPlay();
+  updateFocusPauseLabel();
+  showFocusChrome();
+}
+
+function onFocusPointer(event) {
+  if (!document.body.classList.contains("is-focus")) return;
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  if (target.closest("#focus-chrome")) return;
+  if (target.closest(".ayah")) return;
+  showFocusChrome();
+}
+
+function bind() {
+  $("offset-minus").addEventListener("click", () => setOffset(state.offset - 0.5));
+  $("offset-plus").addEventListener("click", () => setOffset(state.offset + 0.5));
+  $("fullscreen").addEventListener("click", toggleFullscreen);
+  $("focus-exit").addEventListener("click", exitFocus);
+  $("focus-pause").addEventListener("click", toggleFocusPlayback);
+  document.addEventListener("pointerdown", onFocusPointer);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.body.classList.contains("is-focus")) exitFocus();
+  });
+  document.addEventListener("fullscreenchange", updateFullscreenButton);
+
+  $("surah-toggle").addEventListener("click", () => {
+    const open = $("surah-rail").classList.contains("is-collapsed");
+    setSurahListOpen(open);
+    if (open) $("surah-filter").focus();
+  });
+  $("surah-filter").addEventListener("input", () => {
+    if ($("surah-filter").value.trim()) setSurahListOpen(true);
+    renderSurahList();
+  });
+  NARROW_LAYOUT.addEventListener("change", (event) => {
+    if (event.matches && state.quran.chapter) setSurahListOpen(false);
+    if (!event.matches) setSurahListOpen(true);
+  });
+  $("reciter").addEventListener("change", () => {
+    const id = Number($("reciter").value);
+    state.quran.reciterId = id;
+    writeStore("reciter", id);
+    if (state.quran.chapter) loadChapter({ keepIndex: true });
+  });
+  for (const value of ["off", "de"]) {
+    $(`translation-${value}`).addEventListener("click", () => {
+      state.quran.translation = value;
+      writeStore("translation", value);
+      updateTranslationButtons();
+      if (state.quran.verses.length) renderAyahs();
+    });
+  }
+  $("quran-play").addEventListener("click", toggleQuranPlay);
+  $("quran-prev").addEventListener("click", () => stepAyah(-1));
+  $("quran-next").addEventListener("click", () => stepAyah(1));
+
+  state.quran.audio.preload = "auto";
+  state.quran.audio.addEventListener("ended", () => {
+    const next = state.quran.index + 1;
+    if (next < state.quran.verses.length) playAyah(next);
+    else updateQuranTransport();
+  });
+  state.quran.audio.addEventListener("error", () => {
+    if (!state.quran.audio.src) return;
+    setStatus("Die Rezitation konnte nicht abgespielt werden.", "error");
+    updateQuranTransport();
+  });
+  state.quran.audio.addEventListener("play", updateQuranTransport);
+  state.quran.audio.addEventListener("pause", updateQuranTransport);
+}
+
+function init() {
+  migratePreferences(localStorage);
+  const storedOffset = Number(readStore("offset"));
+  state.offset = Number.isFinite(storedOffset) ? Math.min(OFFSET_LIMIT, Math.max(-OFFSET_LIMIT, storedOffset)) : 0;
+  $("offset-value").textContent = formatOffset(state.offset);
+
+  const storedReciter = Number(readStore("reciter"));
+  state.quran.reciterId = RECITERS.some((reciter) => reciter.id === storedReciter)
+    ? storedReciter
+    : DEFAULT_RECITER_ID;
+  state.quran.translation = translationChoice(readStore("translation"));
+
+  fillReciters();
+  renderSurahList();
+  setSurahListOpen(true);
+  renderChapterHeading(null);
+  updateTranslationButtons();
+  updateQuranTransport();
+  bind();
+
+  setInterval(tickQuran, 100);
+}
+
+init();

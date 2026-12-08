@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#090a0e" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'"
+    />
+    <title>Quran Mitlesen</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <p class="brand">Quran Mitlesen</p>
+      <div class="offset" title="Positiver Versatz hebt das Wort früher hervor">
+        <span class="offset-label" id="offset-help">Versatz</span>
+        <button type="button" id="offset-minus" aria-describedby="offset-help">−0,5 s</button>
+        <strong id="offset-value">0,0 s</strong>
+        <button type="button" id="offset-plus" aria-describedby="offset-help">+0,5 s</button>
+      </div>
+      <button type="button" id="fullscreen">Vollbild</button>
+    </header>
+
+    <p id="status" class="status is-empty" role="status"></p>
+
+    <main>
+      <section class="panel quran">
+        <div class="quran-layout">
+          <aside class="surah-rail" id="surah-rail">
+            <label class="sr" for="surah-filter">Sure suchen</label>
+            <input id="surah-filter" type="search" placeholder="Sure suchen" autocomplete="off" />
+            <div id="surah-list" class="surah-list" role="list"></div>
+          </aside>
+          <div class="quran-main">
+            <div class="toolbar quran-toolbar">
+              <button type="button" id="surah-toggle" aria-expanded="true" aria-controls="surah-rail">Suren</button>
+              <h1 id="quran-heading" class="quran-heading">Sure wählen</h1>
+              <label class="sr" for="reciter">Rezitator</label>
+              <select id="reciter" aria-label="Rezitator"></select>
+              <div class="segment" role="group" aria-label="Übersetzung">
+                <button type="button" id="translation-off" aria-pressed="true">Aus</button>
+                <button type="button" id="translation-de" aria-pressed="false" aria-label="Deutsch">DE</button>
+              </div>
+              <div class="transport compact">
+                <button type="button" id="quran-prev" disabled aria-label="Vorheriger Vers">‹</button>
+                <button type="button" id="quran-play" class="primary" disabled>Abspielen</button>
+                <button type="button" id="quran-next" disabled aria-label="Nächster Vers">›</button>
+              </div>
+            </div>
+            <div id="quran-stage" class="stage" aria-live="off"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="focus-chrome" class="focus-chrome" hidden>
+      <button type="button" id="focus-exit">Vollbild beenden</button>
+      <button type="button" id="focus-pause">Pause</button>
+    </div>
+
+    <footer class="site-footer">
+      <a href="./impressum.html">Impressum</a>
+      <a href="./datenschutz.html">Datenschutz</a>
+      <a href="./quellen.html">Quellen</a>
+    </footer>
+
+    <noscript><p class="status is-error">Diese Seite braucht JavaScript.</p></noscript>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

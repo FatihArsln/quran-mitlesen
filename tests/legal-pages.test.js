@@ -1,0 +1,139 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+const root = path.resolve(import.meta.dirname, "..");
+
+function read(name) {
+  return fs.readFileSync(path.join(root, name), "utf8");
+}
+
+const DOC_HOSTS = new Set([
+  "docs.github.com",
+  "www.dataprivacyframework.gov",
+  "quran.com",
+  "www.ldi.nrw.de",
+  "www.cloudflare.com",
+  "bunny.net",
+]);
+
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
+
+describe("Rechtstexte", () => {
+  it("nennt die Angaben aus dem Impressum und erfindet keine Telefonnummer", () => {
+    const text = read("impressum.html");
+    for (const needle of [
+      "§ 5 DDG",
+      "Fatih Arslan",
+      "Flensburger Str. 6",
+      "33605 Bielefeld",
+      "info@klaryo.de",
+      "Diese Seite ist ein privates, nicht kommerzielles Projekt ohne Werbung.",
+      "Haftung für Inhalte",
+      "Haftung für Links",
+    ]) {
+      assert.ok(text.includes(needle), needle);
+    }
+    assert.equal(text.includes("Gewinnerzielungsabsicht"), false);
+    assert.equal(text.includes("Handelsregister"), false);
+    assert.equal(text.includes("Umsatzsteuer"), false);
+    assert.equal(text.includes("Rechtsverstöße geprüft"), false);
+    assert.equal(/\b(tel|telefon|phone|fax)\b/i.test(text), false);
+  });
+
+  it("beschreibt nur die tatsächliche Verarbeitung", () => {
+    const text = read("datenschutz.html");
+    for (const needle of [
+      "Fatih Arslan",
+      "Flensburger Str. 6",
+      "info@klaryo.de",
+      "GitHub Pages",
+      "GitHub, Inc.",
+      "IP-Adresse",
+      "EU-US Data Privacy Framework",
+      "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+      "api.quran.com",
+      "verses.quran.com",
+      "mirrors.quranicaudio.com",
+      "Art. 6 Abs. 1 lit. f DSGVO",
+      "https://quran.com/privacy",
+      "quran-mitlesen.offset",
+      "quran-mitlesen.reciter",
+      "quran-mitlesen.translation",
+      "Beim Laden einer Sure wird Ihre IP-Adresse an die Quran Foundation (USA) übermittelt.",
+      "Ein Angemessenheitsbeschluss oder geeignete Garantien für diese Übermittlung sind mir nicht bekannt.",
+      "Die Übermittlung erfolgt nur, wenn Sie eine Sure laden oder abspielen.",
+      "Einzelne Knoten können außerhalb der EU stehen, auch in den USA.",
+      "setzt keine Cookies",
+      "Auskunft",
+      "Berichtigung",
+      "Löschung",
+      "Einschränkung",
+      "Widerspruch",
+      "LDI NRW",
+      "https://www.ldi.nrw.de/",
+      "https://www.dataprivacyframework.gov/participant/5666",
+      "Cloudflare",
+      "Bunny CDN",
+      "nicht bekannt",
+      "nach den Angaben des Anbieters",
+      "nach den Angaben der Anbieter",
+      "§ 25 Abs. 2 Nr. 2 TDDDG",
+      "E-Mail",
+      "Art. 6 Abs. 1 lit. c DSGVO",
+    ]) {
+      assert.ok(text.includes(needle), needle);
+    }
+    assert.equal(/youtube|lrclib|googleapis|gstatic|analytics|cookie-banner/i.test(text), false);
+    assert.equal(text.includes("Art. 49"), false);
+    assert.equal(text.includes("Diyanet"), false);
+    assert.equal(text.includes("tesla-karaoke"), false);
+  });
+
+  it("nennt Übersetzungen, Rezitatoren und die OFL-Schriften", () => {
+    const text = read("quellen.html");
+    for (const needle of [
+      "Quran data provided by Quran Foundation",
+      "Frank Bubenheim",
+      "Nadeem Elyas",
+      "Anzeige über die Quran.com API (Ressource 27).",
+      "Mishari Rashid al-Afasy",
+      "Mahmud Khalil al-Husary",
+      "Manrope",
+      "Scheherazade New",
+      "SIL Open Font License",
+      "./fonts/OFL-Manrope.txt",
+      "./fonts/OFL-ScheherazadeNew.txt",
+      "api.quran.com",
+      "verses.quran.com",
+      "mirrors.quranicaudio.com",
+    ]) {
+      assert.ok(text.includes(needle), needle);
+    }
+    assert.equal(text.includes("Diyanet"), false);
+    assert.equal(text.includes("Ressource 77"), false);
+    assert.equal(text.includes("/resources/translations/27/info"), false);
+    assert.equal(fs.existsSync(path.join(root, "fonts/OFL-Manrope.txt")), true);
+    assert.equal(fs.existsSync(path.join(root, "fonts/OFL-ScheherazadeNew.txt")), true);
+  });
+
+  it("verlinkt relativ und lädt kein fremdes Skript", () => {
+    const index = read("index.html");
+    assert.match(index, /href="\.\/impressum\.html"/);
+    assert.match(index, /href="\.\/datenschutz\.html"/);
+    assert.match(index, /href="\.\/quellen\.html"/);
+    for (const name of ["impressum.html", "datenschutz.html", "quellen.html", "index.html"]) {
+      const text = read(name);
+      assert.ok(text.includes(CSP), `${name} CSP`);
+      assert.equal(text.includes("unsafe-inline"), false, name);
+      assert.equal(/<script\b/i.test(text) && name !== "index.html", false, name);
+      for (const match of text.matchAll(/href="([^"]+)"/g)) {
+        const href = match[1];
+        if (href.startsWith("mailto:") || href.startsWith("./") || href.startsWith("#")) continue;
+        const host = new URL(href).hostname;
+        assert.ok(DOC_HOSTS.has(host), `${name} → ${host}`);
+      }
+    }
+  });
+});
