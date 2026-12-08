@@ -34,6 +34,7 @@ describe("Rechtstexte", () => {
       "Diese Seite ist ein privates, nicht kommerzielles Projekt ohne Werbung.",
       "Haftung für Inhalte",
       "Haftung für Links",
+      "Arabischer Qurantext, die deutsche Übersetzung und Rezitationen werden von Quran.com geladen.",
     ]) {
       assert.ok(text.includes(needle), needle);
     }
@@ -41,6 +42,7 @@ describe("Rechtstexte", () => {
     assert.equal(text.includes("Handelsregister"), false);
     assert.equal(text.includes("Umsatzsteuer"), false);
     assert.equal(text.includes("Rechtsverstöße geprüft"), false);
+    assert.equal(text.includes("Übersetzungen"), false);
     assert.equal(/\b(tel|telefon|phone|fax)\b/i.test(text), false);
   });
 
@@ -108,7 +110,9 @@ describe("Rechtstexte", () => {
       "Anzeige über die Quran.com API (Ressource 27).",
       "Türkçe: Elmalılı Muhammed Hamdi Yazır (1878–1942), Hak Dini Kur'an Dili, Erstausgabe Istanbul 1935–1938. Originaltext (nicht vereinfacht / sadeleştirilmemiş). Der Autor ist 1942 gestorben; das Werk ist gemeinfrei.",
       "elmaliliorj",
+      "Stichproben und einzelne Stellen (u. a. 17:50–51, 2:48, 2:51, 22:65) wurden anhand des Scans auf",
       "https://archive.org/details/ElmaliliKuranTefsiri",
+      "Arabischer Text, die deutsche Übersetzung, Wortzeiten",
       "https://www.kuran-meali.com.tr/",
       "König-Fahd-Komplex zum Druck vom Qur'an in Medina",
       "King Fahd Complex for the Printing of the Holy Qur'an",
@@ -126,6 +130,8 @@ describe("Rechtstexte", () => {
       assert.ok(text.includes(needle), needle);
     }
     assert.equal(text.includes("Diyanet"), false);
+    assert.equal(text.includes("geprüft gegen den Scan"), false);
+    assert.equal(text.includes("Übersetzungen"), false);
     assert.equal(text.includes("Ressource 77"), false);
     assert.equal(text.includes("/resources/translations/27/info"), false);
     assert.equal(fs.existsSync(path.join(root, "fonts/OFL-Manrope.txt")), true);

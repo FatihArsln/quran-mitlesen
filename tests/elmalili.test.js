@@ -85,6 +85,30 @@ describe("Elmalılı, Originaltext", () => {
       { n: 101, text: "100,101. Bir de tuttular" },
     ]);
     assert.deepEqual(built.ayahs, [{ n: 100, text: "Bir de tuttular", end: 101 }]);
+
+    assert.equal(
+      verse(readSurah(2), 48).text,
+      "Ve öyle bir günden korunun ki kimse kimseden bir şey ödeyemez, kimseden şefaat de kabul edilmez, kimseden fidye de alınmaz, hem onlar kurtarılacak da değillerdir.",
+    );
+    assert.equal(
+      verse(readSurah(2), 51).text,
+      "Ve bir vakit Musaya kırk geceye vâd verdik, sonra siz onun arkasından danaya tutuldunuz zulmediyordunuz",
+    );
+    assert.equal(
+      verse(readSurah(22), 65).text,
+      "Görmedin mi Allah, hakikaten bütün yerdekileri sizin için musahhar kıldı, semâyı da izni olmaksızın yere düşmekten tutuyor. Hakikaten Allah, insanlara çok re'fetli bir rahîmdir",
+    );
+    const corrected = buildSurah(2, [
+      { n: 48, text: "Ve öyle bir günden korunun ki kimse kimseden bir şeödeyemez, kimseden şefaat de kabul edilmez, kimseden fidye de alınmaz, hem onlar kurtarılacak da değillerdir." },
+      { n: 51, text: "Ve bir vakit Musaya kırk geceye vâd verdik, sonra sionun arkasından danaya tutuldunuz zulmediyordunuz" },
+    ]);
+    assert.equal(corrected.ayahs[0].text, verse(readSurah(2), 48).text);
+    assert.equal(corrected.ayahs[1].text, verse(readSurah(2), 51).text);
+    const hac = buildSurah(22, [
+      { n: 65, text: "Görmedin mi Allah, hakikaten bütün yerdekileri sizin için musahhar kıldı, semâyı da izni olmaksızın yere düşmekten tutuyor. (*) Hakikaten Allah, insanlara çok re'fetli bir rahîmdir" },
+    ]);
+    assert.equal(hac.ayahs[0].text, verse(readSurah(22), 65).text);
+    assert.equal(hac.ayahs[0].text.includes("(*)"), false);
   });
 
   it("nennt die Auswahl genau und lässt die deutsche Übersetzung stehen", () => {

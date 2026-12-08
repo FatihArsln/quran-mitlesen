@@ -41,6 +41,7 @@ export async function checkElmalili(root = ROOT) {
       if (text.trim() === "") problems.push(`${surah}:${from} leer`);
       if (/^\d{1,3},\d{1,3}\.\s/.test(text)) problems.push(`${surah}:${from} enthält noch einen Bereichspräfix`);
       if (previous && previous === text) problems.push(`${surah}:${from} wiederholt den vorherigen Text`);
+      if (text.includes("(*)")) problems.push(`${surah}:${from} enthält die Fußnotenspur (*)`);
       if (text.trim().length > 0 && text.trim().length < 12) shorts.push(`${surah}:${from} ${JSON.stringify(text)}`);
       for (let n = from; n <= to; n += 1) {
         if (seen.has(n)) problems.push(`${surah}:${n} doppelt abgedeckt`);

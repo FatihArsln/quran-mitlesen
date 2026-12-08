@@ -30,6 +30,20 @@ const SLUG = "elmaliliorj";
 const ISRA_50_51 =
   'De ki: muhakkak, ister taş olun ister demir isterse gönlünüzde büyüyen her hangi bir halk, o halde bizi kim iade edebilir? Diyecekler, sizi, de: ilk defa yaratmış olan kudret sahibi, o vakıt sana başlarını sallıyacaklar da "ne vakıt o? " Diyecekler, de ki "yakın olması me\'mul"';
 
+/**
+ * Einzelne Stellen, deren Wortlaut am Scan (Meali Şerifi, Seitenumbruchmarker entfernt) hängt.
+ * Nur diese Ersetzungen. Andere Abweichungen der Texterkennung bleiben unangetastet.
+ *
+ * 2:48 Bakara, Sh:»344: „bir şey“ und „ödeyemez“ stehen auf zwei Seiten. kuran-meali.com.tr klebt sie zu „şeödeyemez“.
+ * 2:51 Bakara, Sh:»351: „sonra siz“ und „onun arkasından“ sind durch den Seitenumbruch getrennt. Die Quelle hat „sionun“.
+ * 22:65 Hacc: die Mealzeile endet mit „rahîmdir 65“ und enthält kein „(*)“. Das ist eine Fußnotenspur der Digitalfassung.
+ */
+export const SCAN_TEXT_FIXES = [
+  { surah: 2, n: 48, from: "bir şeödeyemez", to: "bir şey ödeyemez" },
+  { surah: 2, n: 51, from: "sonra sionun", to: "sonra siz onun" },
+  { surah: 22, n: 65, from: " (*)", to: "" },
+];
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function collapseAyahs(verses) {
@@ -51,19 +65,36 @@ export function collapseAyahs(verses) {
   return ayahs;
 }
 
-export function applyScanCorrections(surah, ayahs) {
-  if (surah !== 17) return ayahs;
-  const next = [];
-  for (const ayah of ayahs) {
+function applyTextFixes(surah, ayahs) {
+  return ayahs.map((ayah) => {
+    let text = ayah.text;
     const end = ayah.end ?? ayah.n;
-    if (ayah.n <= 51 && end >= 50) continue;
-    next.push(ayah);
+    for (const fix of SCAN_TEXT_FIXES) {
+      if (fix.surah !== surah || fix.n < ayah.n || fix.n > end) continue;
+      if (text.includes(fix.from)) text = text.replace(fix.from, fix.to);
+      else if (!text.includes(fix.to)) {
+        throw new Error(`Scan-Korrektur ${fix.surah}:${fix.n} passt nicht auf den Quelltext`);
+      }
+    }
+    return text === ayah.text ? ayah : { ...ayah, text };
+  });
+}
+
+export function applyScanCorrections(surah, ayahs) {
+  let next = ayahs;
+  if (surah === 17) {
+    next = [];
+    for (const ayah of ayahs) {
+      const end = ayah.end ?? ayah.n;
+      if (ayah.n <= 51 && end >= 50) continue;
+      next.push(ayah);
+    }
+    const block = { n: 50, text: ISRA_50_51, end: 51 };
+    const index = next.findIndex((ayah) => ayah.n > 51);
+    if (index === -1) next.push(block);
+    else next.splice(index, 0, block);
   }
-  const block = { n: 50, text: ISRA_50_51, end: 51 };
-  const index = next.findIndex((ayah) => ayah.n > 51);
-  if (index === -1) next.push(block);
-  else next.splice(index, 0, block);
-  return next;
+  return applyTextFixes(surah, next);
 }
 
 export function buildSurah(surah, verses) {
