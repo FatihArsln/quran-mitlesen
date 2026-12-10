@@ -16,6 +16,7 @@
   <body>
     <header class="topbar">
       <p class="brand">Quran Mitlesen</p>
+      <button type="button" id="resume" class="primary resume" hidden>Weiterhören</button>
       <div class="offset" title="Positiver Versatz hebt das Wort früher hervor">
         <span class="offset-label" id="offset-help">Versatz</span>
         <button type="button" id="offset-minus" aria-describedby="offset-help">−0,5 s</button>
@@ -57,6 +58,8 @@
         </div>
       </section>
     </main>
+
+    <button type="button" id="focus-close" class="focus-close" aria-label="Vollbild schließen">✕</button>
 
     <div id="focus-chrome" class="focus-chrome" hidden>
       <button type="button" id="focus-exit">Vollbild beenden</button>

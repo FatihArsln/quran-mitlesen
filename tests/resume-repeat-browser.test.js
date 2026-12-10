@@ -1,0 +1,185 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { chromium } from "playwright-core";
+import { startStaticServer } from "./support/static-server.js";
+
+/*
+ * Läuft ohne Netz: Quran.com-API und Vers-Audio werden im Browser ersetzt.
+ * Geprüft werden Weiterhören, das X im Vollbild und „Vers 5× wiederholen“.
+ */
+
+function resolveChromePath() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "/usr/bin/google-chrome",
+    "/usr/local/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  for (const name of ["chromium", "google-chrome"]) {
+    try {
+      const found = execFileSync("which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      if (found) return found;
+    } catch {
+      /* weiter */
+    }
+  }
+  throw new Error("Kein Chrome oder Chromium gefunden. CHROME_PATH setzen.");
+}
+
+/** Kurze stille WAV-Datei (0,25 s), damit „ended“ schnell kommt. */
+function silentWav(seconds = 0.25, rate = 8000) {
+  const samples = Math.round(seconds * rate);
+  const buffer = Buffer.alloc(44 + samples);
+  buffer.write("RIFF", 0);
+  buffer.writeUInt32LE(36 + samples, 4);
+  buffer.write("WAVE", 8);
+  buffer.write("fmt ", 12);
+  buffer.writeUInt32LE(16, 16);
+  buffer.writeUInt16LE(1, 20);
+  buffer.writeUInt16LE(1, 22);
+  buffer.writeUInt32LE(rate, 24);
+  buffer.writeUInt32LE(rate, 28);
+  buffer.writeUInt16LE(1, 32);
+  buffer.writeUInt16LE(8, 34);
+  buffer.write("data", 36);
+  buffer.writeUInt32LE(samples, 40);
+  buffer.fill(128, 44);
+  return buffer;
+}
+
+function fakeChapter(chapter, count) {
+  const verses = [];
+  for (let number = 1; number <= count; number += 1) {
+    verses.push({
+      verse_key: `${chapter}:${number}`,
+      verse_number: number,
+      words: [
+        { char_type_name: "word", text_uthmani: "بِسْمِ" },
+        { char_type_name: "word", text_uthmani: "ٱللَّهِ" },
+      ],
+      audio: { url: `Test/${chapter}_${number}.mp3`, segments: [[0, 1, 0, 120], [1, 2, 120, 240]] },
+      translations: [{ resource_id: 27, text: `Vers ${number}` }],
+    });
+  }
+  return { verses, pagination: { total_pages: 1 } };
+}
+
+describe("Weiterhören, Vollbild-X und Wiederholen", () => {
+  it("merkt sich die Stelle, schließt Vollbild mit X und wiederholt einen Vers 5-mal", { timeout: 90_000 }, async () => {
+    const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
+    const browser = await chromium.launch({
+      executablePath: resolveChromePath(),
+      headless: true,
+      args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
+    });
+    const wav = silentWav();
+    const audioRequests = [];
+    try {
+      const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
+      await context.route("https://api.quran.com/**", (route) => {
+        const match = /by_chapter\/(\d+)/.exec(route.request().url());
+        const chapter = Number(match?.[1] || 1);
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fakeChapter(chapter, 7)) });
+      });
+      await context.route("https://verses.quran.com/**", (route) => {
+        audioRequests.push(route.request().url());
+        route.fulfill({ status: 200, contentType: "audio/wav", body: wav });
+      });
+
+      await context.addInitScript(() => {
+        window.__plays = 0;
+        const original = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function play(...args) {
+          window.__plays += 1;
+          return original.apply(this, args);
+        };
+      });
+      const page = await context.newPage();
+      await page.goto(site.url);
+
+      // Ohne gespeicherte Stelle kein Weiterhören-Knopf.
+      assert.equal(await page.locator("#resume").isHidden(), true);
+
+      // Vers 3 von Sure 36 antippen: die Stelle wird gespeichert.
+      await page.click("#surah-36");
+      await page.waitForSelector("#quran-stage .ayah");
+      await page.locator("#quran-stage .ayah").nth(2).click();
+      await page.waitForFunction(() => localStorage.getItem("quran-mitlesen.resume") !== null);
+      await page.locator("#quran-play").click(); // Pause
+      const saved = await page.evaluate(() => localStorage.getItem("quran-mitlesen.resume"));
+      assert.match(saved, /^36:[3-7]$/);
+
+      // Neu laden: Knopf zeigt die Stelle und springt dorthin.
+      await page.evaluate(() => localStorage.setItem("quran-mitlesen.resume", "36:5"));
+      await page.reload();
+      await page.waitForSelector("#resume", { state: "visible" });
+      assert.match(await page.locator("#resume").textContent(), /^Weiterhören · Yâsîn 5$/);
+      await page.click("#resume");
+      await page.waitForFunction(() => document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent === "5");
+      assert.equal(await page.locator("#resume").isHidden(), true);
+      assert.ok(audioRequests.some((url) => url.endsWith("36_5.mp3")));
+      await page.locator("#quran-play").click(); // Pause
+
+      // Kaputter Wert wird ignoriert.
+      await page.evaluate(() => localStorage.setItem("quran-mitlesen.resume", "999:1"));
+      await page.reload();
+      assert.equal(await page.locator("#resume").isHidden(), true);
+
+      // Vollbild: X oben links, immer sichtbar, schließt das Vollbild.
+      await page.evaluate(() => {
+        document.documentElement.requestFullscreen = () => Promise.reject(new Error("unsupported"));
+      });
+      assert.equal(await page.locator("#focus-close").isHidden(), true);
+      await page.click("#fullscreen");
+      await page.waitForSelector("#focus-close", { state: "visible" });
+      const box = await page.locator("#focus-close").boundingBox();
+      assert.ok(box.x < 40 && box.y < 40, `X sitzt nicht oben links: ${box.x}/${box.y}`);
+      assert.ok(box.width >= 60 && box.height >= 60);
+      await page.waitForTimeout(3400); // Leiste in der Mitte blendet aus, X bleibt
+      assert.equal(await page.locator("#focus-close").isVisible(), true);
+      await page.click("#focus-close");
+      await page.waitForFunction(() => !document.body.classList.contains("is-focus"));
+      assert.equal(await page.locator("#focus-close").isHidden(), true);
+      assert.equal(await page.locator(".site-footer").isVisible(), true);
+
+      // Vers antippen, dann „5×“: der Vers läuft fünfmal, danach geht es weiter.
+      await page.click("#surah-1");
+      await page.waitForSelector("#quran-stage .ayah");
+      await page.locator("#quran-stage .ayah").nth(1).click();
+      const pill = page.locator("#quran-stage .ayah.active .repeat-pill");
+      await pill.waitFor({ state: "visible" });
+      assert.equal(await page.locator("#quran-stage .repeat-pill:visible").count(), 1);
+      assert.equal((await pill.textContent()).trim(), "↻ 5×");
+      const before = audioRequests.length;
+      await page.evaluate(() => { window.__plays = 0; });
+      await pill.click();
+      await page.waitForFunction(() => document.querySelector("#quran-stage .ayah.active .repeat-pill.is-on"));
+      await page.waitForFunction(
+        () => document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent === "3",
+        null,
+        { timeout: 20_000 },
+      );
+      const counted = await page.evaluate(() => window.__plays);
+      // 4 Wiederholungen + Start von Vers 3 (der laufende Vers zählt als erster Durchgang).
+      assert.equal(counted, 5, `Wiedergaben: ${counted}`);
+      assert.equal(await page.locator("#quran-stage .repeat-pill.is-on").count(), 0);
+      assert.ok(audioRequests.length >= before);
+
+      // Wiederholen lässt sich wieder ausschalten.
+      await page.locator("#quran-stage .ayah.active .repeat-pill").click();
+      await page.waitForSelector("#quran-stage .ayah.active .repeat-pill.is-on");
+      await page.locator("#quran-stage .ayah.active .repeat-pill").click();
+      await page.waitForFunction(() => !document.querySelector("#quran-stage .repeat-pill.is-on"));
+    } finally {
+      await browser.close();
+      await site.close();
+    }
+  });
+});
