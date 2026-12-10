@@ -120,13 +120,14 @@
 
       <h2>Einstellungen im Browser</h2>
       <p>
-        Die Seite verwendet kein Cookie. Im localStorage dieses Browsers liegen nur Einstellungen,
-        und nur diese drei Schlüssel:
+        Die Seite verwendet kein Cookie. Im localStorage dieses Browsers liegen nur Einstellungen
+        und die zuletzt gehörte Stelle, und nur diese vier Schlüssel:
       </p>
       <ul>
         <li><code>quran-mitlesen.offset</code> — Versatz der Wortmarkierung in Sekunden</li>
         <li><code>quran-mitlesen.reciter</code> — Nummer des gewählten Rezitators</li>
         <li><code>quran-mitlesen.translation</code> — Übersetzung: <code>off</code>, <code>de</code> oder <code>elmalili</code></li>
+        <li><code>quran-mitlesen.resume</code> — zuletzt gespielte Stelle als „Sure:Vers“, zum Beispiel <code>36:12</code>, für „Weiterhören“</li>
       </ul>
       <p>
         Weitere Schlüssel werden nicht geschrieben. Die Werte bleiben auf dem Gerät und werden nicht
@@ -134,7 +135,7 @@
         Website-Daten.
       </p>
       <p>
-        Gespeichert wird erst, wenn Sie Versatz, Rezitator oder Übersetzung ändern; zuvor gespeicherte Einstellungen unter den alten Schlüsseln <code>tesla-karaoke.*</code> werden einmalig in <code>quran-mitlesen.*</code> übernommen und die alten Schlüssel entfernt. Das ist für die
+        Gespeichert wird erst, wenn Sie Versatz, Rezitator oder Übersetzung ändern oder einen Vers abspielen; zuvor gespeicherte Einstellungen unter den alten Schlüsseln <code>tesla-karaoke.*</code> werden einmalig in <code>quran-mitlesen.*</code> übernommen und die alten Schlüssel entfernt. Das ist für die
         von Ihnen gewünschte Anzeige erforderlich und damit unbedingt nötig im Sinne von
         § 25 Abs. 2 Nr. 2 TDDDG. Ein Einwilligungsbanner ist dafür nicht vorgesehen.
       </p>

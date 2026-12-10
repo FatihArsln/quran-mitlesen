@@ -632,3 +632,59 @@ body.is-focus .ayah-block.has-active .ayah-tr {
   background: rgba(255, 255, 255, 0.12);
   color: #fffdf8;
 }
+
+/* Weiterhören */
+.resume[hidden] { display: none !important; }
+.resume { white-space: nowrap; }
+
+/* Vollbild schließen: immer oben links sichtbar */
+.focus-close { display: none; }
+
+body.is-focus .focus-close {
+  position: fixed;
+  z-index: 31;
+  top: 14px;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  min-height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  line-height: 1;
+  background: rgba(10, 10, 14, 0.62);
+  border: 1px solid rgba(255, 244, 220, 0.2);
+  color: #fffdf8;
+  backdrop-filter: blur(10px);
+}
+
+/* Vers 5x wiederholen */
+.ayah { position: relative; }
+
+.repeat-pill {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 2vw;
+  min-width: 64px;
+  min-height: 52px;
+  padding: 14px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 193, 74, 0.45);
+  background: rgba(10, 10, 14, 0.55);
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ayah.active .repeat-pill { display: inline-block; }
+
+.repeat-pill.is-on {
+  background: var(--gold);
+  color: #14110a;
+}

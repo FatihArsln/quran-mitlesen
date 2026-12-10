@@ -14,13 +14,19 @@ Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften lieg
 
 **Versatz** (±0,5 s, bleibt im Browser gespeichert) verschiebt die Wortmarkierung. Ein positiver Versatz hebt das Wort früher hervor, wenn die Segmente hinter dem Ton liegen.
 
-**Vollbild** ist eine Ansicht in der Seite, weil der Tesla-Browser die Fullscreen-API oft nicht unterstützt. Es blendet alles außer Text und Übersetzung aus. Zusätzlich wird Vollbild im Browser angefragt, wenn das geht. Antippen auf die freie Fläche (nicht auf einen Vers) zeigt kurz **Vollbild beenden** und **Pause**; die Leiste verschwindet nach etwa drei Sekunden. Einen Vers antippen springt dorthin. Auf dem schmaleren Tesla-Bild (etwa 1150 Pixel) liegen die Bedienelemente in einer Zeile, die Surenliste klappt nach der Auswahl zu.
+**Vollbild** ist eine Ansicht in der Seite, weil der Tesla-Browser die Fullscreen-API oft nicht unterstützt. Es blendet alles außer Text und Übersetzung aus. Zusätzlich wird Vollbild im Browser angefragt, wenn das geht. Antippen auf die freie Fläche (nicht auf einen Vers) zeigt kurz **Vollbild beenden** und **Pause**; die Leiste verschwindet nach etwa drei Sekunden. Einen Vers antippen springt dorthin. Oben links steht im Vollbild immer ein **✕**, das das Vollbild schließt. Auf dem schmaleren Tesla-Bild (etwa 1150 Pixel) liegen die Bedienelemente in einer Zeile, die Surenliste klappt nach der Auswahl zu.
+
+## Weiterhören und Wiederholen
+
+Die Seite merkt sich die zuletzt gespielte Stelle (Sure und Vers) im Browser. Beim nächsten Öffnen steht oben **Weiterhören · Sure Vers**; ein Tipp lädt die Sure und spielt ab dieser Stelle.
+
+Am aktuellen Vers steht rechts oben **↻ 5×**. Antippen wiederholt diesen Vers fünfmal (Anzeige zählt mit, z. B. „↻ 2/5“), danach geht es mit dem nächsten Vers weiter. Nochmal antippen oder einen anderen Vers wählen beendet das Wiederholen.
 
 ## Mitlesen
 
 Alle 114 Suren mit arabischem, türkischem und deutschem Namen. Rezitator wählen. Audio und Wortzeiten kommen von der Quran.com API v4 (Versdateien mit Segmenten). Arabisch in Scheherazade New, von rechts nach links. Übersetzung: **Aus**, **Deutsch** (Bubenheim & Elyas) oder **Türkçe – Elmalılı (orijinal)**. Der türkische Meal liegt im Repository (`data/tr-elmalili/`) und wird von derselben Seite geladen.
 
-Unten, und im Vollbild ausgeblendet: [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Im Browser gespeichert bleiben der Versatz, der Rezitator und die Übersetzung.
+Unten, und im Vollbild ausgeblendet: [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Im Browser gespeichert bleiben der Versatz, der Rezitator, die Übersetzung und die zuletzt gespielte Stelle.
 
 ## Entwicklung
 
@@ -29,6 +35,6 @@ npm install
 npm test
 ```
 
-`npm test` prüft Worttiming, türkische Surensuche und kopflos, dass Vollbild die Steuerung ausblendet und die Seite keine fremden Hosts anfragt.
+`npm test` prüft Worttiming, türkische Surensuche und kopflos, dass Vollbild die Steuerung ausblendet und die Seite keine fremden Hosts anfragt. `tests/resume-repeat-browser.test.js` prüft Weiterhören, das ✕ im Vollbild und „5× wiederholen“ ohne Netz (API und Audio werden im Test ersetzt).
 
 GitHub Pages wird bei einem Push auf `main` aus dem Repository-Wurzelverzeichnis veröffentlicht (`.nojekyll`, `configure-pages` mit `enablement: true`, `upload-pages-artifact`, `deploy-pages`). Repository: https://github.com/FatihArsln/quran-mitlesen

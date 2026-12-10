@@ -7,6 +7,7 @@ import { SURAHS } from "./surahs.js";
 import { DEFAULT_RECITER_ID, RECITERS } from "./reciters.js";
 
 const OFFSET_LIMIT = 15;
+const REPEAT_TIMES = 5;
 
 const $ = (id) => document.getElementById(id);
 
@@ -22,7 +23,9 @@ const state = {
     generation: 0,
     audio: new Audio(),
     cache: new Map(),
+    repeat: null,
   },
+  resume: null,
 };
 
 function readStore(name) {
@@ -170,7 +173,13 @@ function ayahButton(verse, index) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "ayah";
-  button.addEventListener("click", () => playAyah(index));
+  button.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest(".repeat-pill")) {
+      toggleRepeat(index);
+      return;
+    }
+    playAyah(index);
+  });
   const arabic = document.createElement("span");
   arabic.className = "ayah-arabic";
   arabic.lang = "ar";
@@ -186,7 +195,11 @@ function ayahButton(verse, index) {
   number.className = "ayah-no";
   number.textContent = String(verse.number);
   arabic.append(number);
-  button.append(arabic);
+  const pill = document.createElement("span");
+  pill.className = "repeat-pill";
+  pill.textContent = `↻ ${REPEAT_TIMES}×`;
+  pill.title = `Diesen Vers ${REPEAT_TIMES}-mal wiederholen`;
+  button.append(pill, arabic);
   return button;
 }
 
@@ -269,6 +282,14 @@ function highlightQuran(forceScroll = false) {
     card.classList.toggle("near", Math.abs(cardIndex - index) === 1);
     card.setAttribute("aria-current", on ? "true" : "false");
     if (on) activeEl = card;
+    const pill = card.querySelector(".repeat-pill");
+    if (pill) {
+      const repeating = on && state.quran.repeat?.index === cardIndex;
+      pill.classList.toggle("is-on", repeating);
+      pill.textContent = repeating
+        ? `↻ ${state.quran.repeat.count}/${REPEAT_TIMES}`
+        : `↻ ${REPEAT_TIMES}×`;
+    }
     card.querySelectorAll(".word").forEach((word, wordIndex) => {
       const current = on && range && wordIndex >= range.from && wordIndex < range.to;
       word.classList.toggle("is-current", Boolean(current));
@@ -283,7 +304,7 @@ function highlightQuran(forceScroll = false) {
   }
 }
 
-async function loadChapter({ keepIndex = false } = {}) {
+async function loadChapter({ keepIndex = false, startVerse = 0 } = {}) {
   const chapter = state.quran.chapter;
   if (!chapter) return;
   const generation = ++state.quran.generation;
@@ -309,7 +330,11 @@ async function loadChapter({ keepIndex = false } = {}) {
     if (generation !== state.quran.generation) return;
     state.quran.verses = verses;
     state.quran.elmalili = meal;
-    if (!keepIndex) state.quran.index = 0;
+    state.quran.repeat = null;
+    if (startVerse) {
+      const found = verses.findIndex((verse) => verse.number === startVerse);
+      state.quran.index = found >= 0 ? found : 0;
+    } else if (!keepIndex) state.quran.index = 0;
     else state.quran.index = Math.min(state.quran.index, Math.max(0, verses.length - 1));
     renderAyahs();
     updateQuranTransport();
@@ -318,6 +343,7 @@ async function loadChapter({ keepIndex = false } = {}) {
     else if (mealFailed) setStatus("Die türkische Übersetzung konnte nicht geladen werden.", "error");
     else if (!withSegments) setStatus("Kein Wort-Timing für diesen Rezitator. Der Vers wird trotzdem hervorgehoben.", "note");
     else setStatus("");
+    return true;
   } catch (error) {
     if (generation !== state.quran.generation) return;
     const message = error?.code === "rate"
@@ -325,14 +351,68 @@ async function loadChapter({ keepIndex = false } = {}) {
       : "Die Sure konnte nicht geladen werden. Bitte die Verbindung prüfen.";
     setStatus(message, "error");
   }
+  return false;
 }
 
-async function selectSurah(id) {
+async function selectSurah(id, { startVerse = 0 } = {}) {
   state.quran.chapter = id;
   renderSurahList();
   renderChapterHeading(surahById(id));
   if (NARROW_LAYOUT.matches) setSurahListOpen(false);
-  await loadChapter();
+  return loadChapter({ startVerse });
+}
+
+/** Gespeicherte Stelle „Sure:Vers“ lesen. */
+function parseResume(stored) {
+  const match = /^(\d{1,3}):(\d{1,3})$/.exec(stored || "");
+  if (!match) return null;
+  const chapter = Number(match[1]);
+  const verse = Number(match[2]);
+  const surah = surahById(chapter);
+  if (!surah || verse < 1) return null;
+  return { chapter, verse, surah };
+}
+
+function rememberPosition(verse) {
+  if (!state.quran.chapter || !verse) return;
+  writeStore("resume", `${state.quran.chapter}:${verse.number}`);
+}
+
+function showResume() {
+  const button = $("resume");
+  const resume = state.resume;
+  if (!resume) {
+    button.hidden = true;
+    return;
+  }
+  button.textContent = `Weiterhören · ${resume.surah.turkish} ${resume.verse}`;
+  button.title = `Sure ${resume.chapter} (${resume.surah.german}), Vers ${resume.verse}`;
+  button.hidden = false;
+}
+
+async function resumePlayback() {
+  const resume = state.resume;
+  if (!resume) return;
+  state.resume = null;
+  showResume();
+  const loaded = await selectSurah(resume.chapter, { startVerse: resume.verse });
+  if (loaded && state.quran.chapter === resume.chapter) playAyah(state.quran.index);
+}
+
+function toggleRepeat(index) {
+  if (state.quran.repeat?.index === index) {
+    state.quran.repeat = null;
+    highlightQuran(false);
+    return;
+  }
+  const audio = state.quran.audio;
+  const verse = state.quran.verses[index];
+  const playingThis = index === state.quran.index && playbackIsRunning()
+    && verse && audio.src === new URL(verse.audioUrl, location.href).href;
+  if (!playingThis) playAyah(index);
+  if (state.quran.index !== index) return;
+  state.quran.repeat = { index, count: 1 };
+  highlightQuran(false);
 }
 
 function playAyah(index) {
@@ -342,7 +422,13 @@ function playAyah(index) {
     setStatus("Die Audiodatei liegt nicht auf einem zugelassenen Server und wird nicht abgespielt.", "error");
     return;
   }
+  if (state.quran.repeat && state.quran.repeat.index !== index) state.quran.repeat = null;
   state.quran.index = index;
+  rememberPosition(verse);
+  if (state.resume) {
+    state.resume = null;
+    showResume();
+  }
   const audio = state.quran.audio;
   const absolute = new URL(verse.audioUrl, location.href).href;
   if (audio.src !== absolute) {
@@ -467,7 +553,7 @@ function onFocusPointer(event) {
   if (!document.body.classList.contains("is-focus")) return;
   const target = event.target;
   if (!(target instanceof Element)) return;
-  if (target.closest("#focus-chrome")) return;
+  if (target.closest("#focus-chrome") || target.closest("#focus-close")) return;
   if (target.closest(".ayah")) return;
   showFocusChrome();
 }
@@ -497,6 +583,8 @@ function bind() {
   $("offset-plus").addEventListener("click", () => setOffset(state.offset + 0.5));
   $("fullscreen").addEventListener("click", toggleFullscreen);
   $("focus-exit").addEventListener("click", exitFocus);
+  $("focus-close").addEventListener("click", exitFocus);
+  $("resume").addEventListener("click", resumePlayback);
   $("focus-pause").addEventListener("click", toggleFocusPlayback);
   document.addEventListener("pointerdown", onFocusPointer);
   document.addEventListener("keydown", (event) => {
@@ -534,6 +622,19 @@ function bind() {
 
   state.quran.audio.preload = "auto";
   state.quran.audio.addEventListener("ended", () => {
+    const repeat = state.quran.repeat;
+    if (repeat && repeat.index === state.quran.index && repeat.count < REPEAT_TIMES) {
+      repeat.count += 1;
+      const audio = state.quran.audio;
+      audio.currentTime = 0;
+      const played = audio.play();
+      played?.catch?.(() => {
+        setStatus("Wiedergabe wurde blockiert. Bitte erneut auf Abspielen tippen.", "error");
+      });
+      highlightQuran(false);
+      return;
+    }
+    state.quran.repeat = null;
     const next = state.quran.index + 1;
     if (next < state.quran.verses.length) playAyah(next);
     else updateQuranTransport();
@@ -558,6 +659,7 @@ function init() {
     ? storedReciter
     : DEFAULT_RECITER_ID;
   state.quran.translation = translationChoice(readStore("translation"));
+  state.resume = parseResume(readStore("resume"));
 
   fillReciters();
   renderSurahList();
@@ -565,6 +667,7 @@ function init() {
   renderChapterHeading(null);
   updateTranslationButtons();
   updateQuranTransport();
+  showResume();
   bind();
 
   setInterval(tickQuran, 100);
