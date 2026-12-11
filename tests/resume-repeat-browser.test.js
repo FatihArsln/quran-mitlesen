@@ -182,4 +182,54 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await site.close();
     }
   });
+
+  it("Surenliste füllt den Bildschirm, Antippen spielt sofort, danach nächste Sure", { timeout: 90_000 }, async () => {
+    const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
+    const browser = await chromium.launch({
+      executablePath: resolveChromePath(),
+      headless: true,
+      args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
+    });
+    const wav = silentWav(0.2);
+    try {
+      const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
+      await context.route("https://api.quran.com/**", (route) => {
+        const match = /by_chapter\/(\d+)/.exec(route.request().url());
+        const chapter = Number(match?.[1] || 1);
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fakeChapter(chapter, 2)) });
+      });
+      await context.route("https://verses.quran.com/**", (route) => {
+        route.fulfill({ status: 200, contentType: "audio/wav", body: wav });
+      });
+      const page = await context.newPage();
+      await page.goto(site.url);
+
+      // Liste beim Start: füllt den Platz bis zur Leiste, kein schwarzer Rest.
+      const rail = await page.locator("#surah-rail").boundingBox();
+      const toolbar = await page.locator(".quran-toolbar").boundingBox();
+      assert.ok(rail.height > 700 * 0.6, `Liste zu niedrig: ${rail.height}`);
+      assert.ok(toolbar.y + toolbar.height > 700 - 80, `Leiste nicht unten: ${toolbar.y}`);
+      assert.equal(await page.locator("#quran-stage").isVisible(), false);
+
+      // Sure 113 antippen: spielt ohne weiteren Tipp.
+      await page.click("#surah-113");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      assert.equal(await page.locator("#surah-rail").isVisible(), false);
+      assert.equal(await page.locator("#quran-stage").isVisible(), true);
+
+      // Nach dem letzten Vers geht es mit Sure 114 weiter.
+      await page.waitForFunction(() => document.querySelector("#quran-heading")?.textContent.includes("114"), null, { timeout: 15_000 });
+      await page.waitForFunction(() => document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent === "1");
+      // Nach Sure 114 ist Schluss.
+      await page.waitForFunction(() => {
+        const active = document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent;
+        return active === "2" && document.querySelector("#quran-play")?.textContent === "Abspielen";
+      }, null, { timeout: 15_000 });
+      assert.match(await page.locator("#quran-heading").textContent(), /114/);
+      assert.equal(await page.evaluate(() => localStorage.getItem("quran-mitlesen.resume")), "114:2");
+    } finally {
+      await browser.close();
+      await site.close();
+    }
+  });
 });
