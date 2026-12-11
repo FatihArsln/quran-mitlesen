@@ -495,6 +495,11 @@ main {
 
   .quran-layout { flex-direction: column; gap: 8px; }
   .surah-rail { width: auto; max-height: 38vh; }
+
+  /* Surenliste offen: Liste füllt den ganzen Bildschirm, Leiste bleibt unten. */
+  .quran-layout.is-list-open .surah-rail { flex: 1 1 auto; max-height: none; }
+  .quran-layout.is-list-open .quran-main { flex: none; }
+  .quran-layout.is-list-open .stage { display: none; }
   .heading-ar { display: none; }
   .quran-toolbar select { width: 19rem; padding-inline: 10px; }
   .ayah { min-height: 60px; }

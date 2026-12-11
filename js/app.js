@@ -106,7 +106,7 @@ function renderSurahList() {
     names.textContent = `${surah.turkish} · ${surah.german}`;
     button.append(number, arabic, names);
     button.addEventListener("click", () => {
-      selectSurah(surah.id);
+      playSurah(surah.id);
     });
     list.append(button);
   }
@@ -163,6 +163,7 @@ const NARROW_LAYOUT = window.matchMedia("(max-width: 1280px)");
 
 function setSurahListOpen(open) {
   $("surah-rail").classList.toggle("is-collapsed", !open);
+  $("surah-rail").parentElement.classList.toggle("is-list-open", open);
   const button = $("surah-toggle");
   button.setAttribute("aria-expanded", open ? "true" : "false");
   button.setAttribute("aria-pressed", open ? "true" : "false");
@@ -360,6 +361,22 @@ async function selectSurah(id, { startVerse = 0 } = {}) {
   renderChapterHeading(surahById(id));
   if (NARROW_LAYOUT.matches) setSurahListOpen(false);
   return loadChapter({ startVerse });
+}
+
+/** Sure laden und sofort ab dem ersten Vers abspielen. */
+async function playSurah(id) {
+  const loaded = await selectSurah(id);
+  if (loaded && state.quran.chapter === id) playAyah(state.quran.index);
+}
+
+/** Nach dem letzten Vers automatisch mit der nächsten Sure weitermachen. */
+function playNextSurah() {
+  const next = (state.quran.chapter || 0) + 1;
+  if (!surahById(next)) {
+    updateQuranTransport();
+    return;
+  }
+  playSurah(next);
 }
 
 /** Gespeicherte Stelle „Sure:Vers“ lesen. */
@@ -637,7 +654,7 @@ function bind() {
     state.quran.repeat = null;
     const next = state.quran.index + 1;
     if (next < state.quran.verses.length) playAyah(next);
-    else updateQuranTransport();
+    else playNextSurah();
   });
   state.quran.audio.addEventListener("error", () => {
     if (!state.quran.audio.src) return;

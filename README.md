@@ -18,6 +18,8 @@ Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften lieg
 
 ## Weiterhören und Wiederholen
 
+Eine Sure antippen lädt sie und spielt sofort ab. Nach dem letzten Vers geht es automatisch mit der nächsten Sure weiter (nach Sure 114 ist Schluss). Auf dem Tesla-Bildschirm füllt die offene Surenliste den ganzen Bildschirm; die Leiste mit Rezitator und Abspielen bleibt darunter.
+
 Die Seite merkt sich die zuletzt gespielte Stelle (Sure und Vers) im Browser. Beim nächsten Öffnen steht oben **Weiterhören · Sure Vers**; ein Tipp lädt die Sure und spielt ab dieser Stelle.
 
 Am aktuellen Vers steht rechts oben **↻ 5×**. Antippen wiederholt diesen Vers fünfmal (Anzeige zählt mit, z. B. „↻ 2/5“), danach geht es mit dem nächsten Vers weiter. Nochmal antippen oder einen anderen Vers wählen beendet das Wiederholen.
