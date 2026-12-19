@@ -54,7 +54,7 @@
               <button type="button" id="translation-toggle" class="menu-toggle" aria-expanded="false" aria-controls="translation-menu">Übersetzung: Aus</button>
               <div class="transport compact">
                 <button type="button" id="quran-prev" disabled aria-label="Vorheriger Vers">‹</button>
-                <button type="button" id="quran-play" class="primary" disabled>Abspielen</button>
+                <button type="button" id="quran-play" class="primary play-button" disabled aria-label="Abspielen" data-state="play"><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
                 <button type="button" id="quran-next" disabled aria-label="Nächster Vers">›</button>
               </div>
             </div>
@@ -68,7 +68,7 @@
 
     <div id="focus-chrome" class="focus-chrome" hidden>
       <button type="button" id="focus-exit">Vollbild beenden</button>
-      <button type="button" id="focus-pause">Pause</button>
+      <button type="button" id="focus-pause" class="play-button" aria-label="Pause" data-state="pause"><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
     </div>
 
     <div id="translation-menu" class="menu-panel" role="group" aria-label="Übersetzung wählen" hidden>

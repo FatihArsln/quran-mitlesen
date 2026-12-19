@@ -181,13 +181,22 @@ function setTranslationMenuOpen(open) {
   (menu.querySelector("[aria-pressed='true']") || menu.querySelector("button"))?.focus();
 }
 
+/** Abspielen/Pause als Symbol (international verständlich); Name für Screenreader bleibt. */
+function setPlayButton(button, playing) {
+  const state = playing ? "pause" : "play";
+  if (button.dataset.state === state) return;
+  button.dataset.state = state;
+  button.setAttribute("aria-label", playing ? "Pause" : "Abspielen");
+  button.title = playing ? "Pause" : "Abspielen";
+}
+
 function updateQuranTransport() {
   const has = state.quran.verses.length > 0;
   $("quran-play").disabled = !has;
   $("quran-prev").disabled = !has || state.quran.index <= 0;
   $("quran-next").disabled = !has || state.quran.index >= state.quran.verses.length - 1;
   const playing = has && !state.quran.audio.paused && !state.quran.audio.ended;
-  $("quran-play").textContent = playing ? "Pause" : "Abspielen";
+  setPlayButton($("quran-play"), playing);
   updateFocusPauseLabel();
 }
 
@@ -501,7 +510,7 @@ function playAyah(index) {
   const played = audio.play();
   if (played?.catch) {
     played.catch(() => {
-      setStatus("Wiedergabe wurde blockiert. Bitte erneut auf Abspielen tippen.", "error");
+      setStatus("Wiedergabe wurde blockiert. Bitte erneut auf den Abspielknopf tippen.", "error");
     });
   }
   updateQuranTransport();
@@ -565,7 +574,7 @@ function tapAyah(index) {
   if (isCurrent && audio.paused && !audio.ended && audio.currentTime > 0) {
     const played = audio.play();
     played?.catch?.(() => {
-      setStatus("Wiedergabe wurde blockiert. Bitte erneut auf Abspielen tippen.", "error");
+      setStatus("Wiedergabe wurde blockiert. Bitte erneut auf den Abspielknopf tippen.", "error");
     });
     updateQuranTransport();
     return;
@@ -581,7 +590,7 @@ function playbackIsRunning() {
 function updateFocusPauseLabel() {
   const button = $("focus-pause");
   if (!button) return;
-  button.textContent = playbackIsRunning() ? "Pause" : "Weiter";
+  setPlayButton(button, playbackIsRunning());
 }
 
 function hideFocusChrome() {
@@ -746,7 +755,7 @@ function bindPlayer(player) {
       audio.currentTime = 0;
       const played = audio.play();
       played?.catch?.(() => {
-        setStatus("Wiedergabe wurde blockiert. Bitte erneut auf Abspielen tippen.", "error");
+        setStatus("Wiedergabe wurde blockiert. Bitte erneut auf den Abspielknopf tippen.", "error");
       });
       highlightQuran(false);
       return;

@@ -216,7 +216,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
 
       // Sure 113 antippen: spielt ohne weiteren Tipp.
       await page.click("#surah-113");
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Pause");
       assert.equal(await page.locator("#surah-rail").isVisible(), false);
       assert.equal(await page.locator("#quran-stage").isVisible(), true);
 
@@ -226,7 +226,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       // Nach Sure 114 ist Schluss.
       await page.waitForFunction(() => {
         const active = document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent;
-        return active === "2" && document.querySelector("#quran-play")?.textContent === "Abspielen";
+        return active === "2" && document.querySelector("#quran-play")?.getAttribute("aria-label") === "Abspielen";
       }, null, { timeout: 15_000 });
       assert.match(await page.locator("#quran-heading").textContent(), /114/);
       assert.equal(await page.evaluate(() => localStorage.getItem("quran-mitlesen.resume")), "114:2");
@@ -371,21 +371,25 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await page.goto(site.url);
       await page.click("#surah-112");
       // Vers 2 wird angefragt, während Vers 1 noch aktiv ist.
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Pause");
+      // Abspielen/Pause ist ein Symbol, kein Wort.
+      assert.equal((await page.locator("#quran-play").textContent()).trim(), "");
+      assert.equal(await page.locator("#quran-play svg.icon-pause").isVisible(), true);
+      assert.equal(await page.locator("#quran-play svg.icon-play").isVisible(), false);
       const start = Date.now();
       while (!requests.includes("112_2.mp3") && Date.now() - start < 5000) await page.waitForTimeout(50);
       assert.ok(requests.includes("112_2.mp3"), `nicht vorgeladen: ${requests.join(", ")}`);
       assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "1");
       // Danach läuft Vers 2 aus dem vorgeladenen Player, ohne zweite Anfrage.
       await page.waitForFunction(() => document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent === "2", null, { timeout: 10_000 });
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Pause");
       assert.equal(requests.filter((name) => name === "112_2.mp3").length, 1);
       // Laufenden Vers antippen pausiert, nochmal antippen spielt weiter.
       await page.locator("#quran-stage .ayah.active").click({ position: { x: 40, y: 40 } });
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Abspielen");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Abspielen");
       assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "2");
       await page.locator("#quran-stage .ayah.active").click({ position: { x: 40, y: 40 } });
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Pause");
       assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "2");
       // Und Vers 3 ist schon wieder vorgeladen.
       const again = Date.now();
