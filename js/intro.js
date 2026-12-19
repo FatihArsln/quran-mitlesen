@@ -54,6 +54,11 @@ const STEPS = [
     title: "Übersetzung und Rezitator",
     text: "Unten tippst du auf „Übersetzung“ und wählst Aus, Deutsch oder Türkisch. Daneben wählst du den Rezitator. Bitte nicht während der Fahrt bedienen.",
   },
+  {
+    title: "Deine Ideen sind willkommen",
+    text: "QuranCar wird mit eurer Hilfe besser. Fehlt dir etwas, ist etwas schwer zu lesen oder hast du einen Fehler gefunden? Schreib uns einfach, jede Rückmeldung hilft.",
+    feedback: true,
+  },
 ];
 
 export function themeById(id) {
@@ -66,6 +71,28 @@ export function applyTheme(id) {
   document.documentElement.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", theme === "light" ? "#f6f1e7" : "#090a0e");
+}
+
+export const FEEDBACK_MAIL = "info@klaryo.de";
+
+/** mailto-Link mit Betreff und Auto/Bildschirmgröße, damit Rückmeldungen nachvollziehbar sind. */
+export function feedbackHref(carId) {
+  const car = carById(carId);
+  const lines = [
+    "Hallo,",
+    "",
+    "mein Vorschlag / was mir aufgefallen ist:",
+    "",
+    "",
+    "",
+    "---",
+    `Auto: ${car ? car.label : "nicht gewählt"}`,
+    `Bildschirm: ${window.innerWidth} × ${window.innerHeight}`,
+    "(Diese zwei Zeilen kannst du gern löschen.)",
+  ];
+  const subject = encodeURIComponent("Feedback zu QuranCar");
+  const body = encodeURIComponent(lines.join("\n"));
+  return `mailto:${FEEDBACK_MAIL}?subject=${subject}&body=${body}`;
 }
 
 export function scaleById(id) {
@@ -115,6 +142,8 @@ export function setupIntro(store) {
 
   applyScale(scale);
   applyTheme(theme);
+  updateFeedbackLink();
+  window.addEventListener("resize", updateFeedbackLink);
 
   function choiceButton(label, pressed, onPick) {
     const button = document.createElement("button");
@@ -139,6 +168,19 @@ export function setupIntro(store) {
     return p;
   }
 
+  function feedbackButton() {
+    const link = document.createElement("a");
+    link.className = "intro-feedback";
+    link.href = feedbackHref(car);
+    link.textContent = `Idee schicken an ${FEEDBACK_MAIL}`;
+    return link;
+  }
+
+  function updateFeedbackLink() {
+    const footer = document.getElementById("feedback-link");
+    if (footer) footer.href = feedbackHref(car);
+  }
+
   function group(className = "intro-choices") {
     const div = document.createElement("div");
     div.className = className;
@@ -151,6 +193,7 @@ export function setupIntro(store) {
       list.append(choiceButton(option.label, car === option.id, () => {
         car = option.id;
         store.write("car", car);
+        updateFeedbackLink();
         if (!store.read("scale")) {
           scale = defaultScaleForCar(car);
           applyScale(scale);
@@ -198,6 +241,9 @@ export function setupIntro(store) {
           ? "In den nächsten Schritten wählst du dein Auto und die Schriftgröße, dann zeigen wir dir kurz, wie alles funktioniert."
           : "Auf den nächsten Seiten siehst du kurz, wie alles funktioniert. Auto, Schriftgröße und Hell/Dunkel änderst du über das Zahnrad oben."),
       );
+      if (mode === "info") {
+        body.append(paragraph("Du hast eine Idee oder etwas klappt nicht? Schreib uns, wir freuen uns über jede Rückmeldung."), feedbackButton());
+      }
     },
     car: () => {
       body.append(heading("Welches Auto fährst du?"), paragraph("Damit die Seite auf deinem Bildschirm gut lesbar ist."));
@@ -249,7 +295,10 @@ export function setupIntro(store) {
   };
 
   function pagesFor(kind) {
-    const steps = STEPS.map((step) => () => body.append(heading(step.title), paragraph(step.text)));
+    const steps = STEPS.map((step) => () => {
+      body.append(heading(step.title), paragraph(step.text));
+      if (step.feedback) body.append(feedbackButton());
+    });
     if (kind === "settings") return [PAGE.settings];
     if (kind === "info") return [PAGE.welcome, ...steps];
     return [PAGE.welcome, PAGE.car, PAGE.look, ...steps];
