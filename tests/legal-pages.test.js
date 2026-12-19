@@ -26,7 +26,7 @@ describe("Rechtstexte", () => {
   it("nennt die Angaben aus dem Impressum und erfindet keine Telefonnummer", () => {
     const text = read("impressum.html");
     for (const needle of [
-      "§ 5 DDG",
+      "§ 5 DDG und § 18 Abs. 1 MStV",
       "Fatih Arslan",
       "Flensburger Str. 6",
       "33605 Bielefeld",
