@@ -216,7 +216,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
 
       // Sure 113 antippen: spielt ohne weiteren Tipp.
       await page.click("#surah-113");
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Pause");
       assert.equal(await page.locator("#surah-rail").isVisible(), false);
       assert.equal(await page.locator("#quran-stage").isVisible(), true);
 
@@ -226,7 +226,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       // Nach Sure 114 ist Schluss.
       await page.waitForFunction(() => {
         const active = document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent;
-        return active === "2" && document.querySelector("#quran-play")?.textContent === "Abspielen";
+        return active === "2" && document.querySelector("#quran-play")?.getAttribute("aria-label") === "Abspielen";
       }, null, { timeout: 15_000 });
       assert.match(await page.locator("#quran-heading").textContent(), /114/);
       assert.equal(await page.evaluate(() => localStorage.getItem("quran-mitlesen.resume")), "114:2");
@@ -245,8 +245,11 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       const page = await context.newPage();
       await page.goto(site.url);
 
-      // Anleitung erscheint beim ersten Besuch, erste Seite: Auto.
+      // Anleitung erscheint beim ersten Besuch, zuerst die Sprache (Browser ist de-DE, also Deutsch vorgewählt).
       await page.waitForSelector("#intro", { state: "visible" });
+      assert.match(await page.locator("#intro-title").textContent(), /Sprache · Language · Dil/);
+      assert.equal(await page.getByRole("button", { name: "Deutsch", exact: true }).getAttribute("aria-pressed"), "true");
+      await page.getByRole("button", { name: "Deutsch", exact: true }).click();
       assert.match(await page.locator("#intro-title").textContent(), /Willkommen bei QuranCar/);
       assert.match(await page.locator("#intro .intro-safety").textContent(), /Bitte nicht während der Fahrt bedienen/);
       assert.match(await page.locator("#intro").textContent(), /unabhängiges Projekt/);
@@ -300,16 +303,27 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await page.keyboard.press("Escape");
       await page.waitForSelector("#intro", { state: "hidden" });
 
-      // Zahnrad: Auto, Schriftgröße, Hell/Dunkel auf einer Seite.
+      // Zahnrad: Sprache, Auto, Darstellung, Schriftgröße, Wortmarkierung.
       await page.click("#settings");
       await page.waitForSelector("#intro", { state: "visible" });
       assert.match(await page.locator("#intro-title").textContent(), /Einstellungen/);
+      assert.equal(await page.locator("#settings-tab-lang").getAttribute("aria-current"), "true");
+      await page.click("#settings-tab-car");
       await page.getByRole("button", { name: "Xpeng (z. B. G6, G9, X9)" }).click();
       await page.click("#settings-tab-look");
       await page.getByRole("button", { name: "Dunkel", exact: true }).click();
       await page.click("#settings-tab-size");
       await page.getByRole("button", { name: "Normal", exact: true }).click();
       assert.equal(await page.locator("#settings-tab-size").getAttribute("aria-current"), "true");
+      // Versatz liegt jetzt im Zahnrad unter „Wortmarkierung“, nicht mehr oben.
+      assert.equal(await page.locator(".topbar #offset-plus").count(), 0);
+      await page.click("#settings-tab-offset");
+      await page.click("#intro #offset-plus");
+      assert.equal(await page.locator("#intro #offset-value").textContent(), "+0,5 s");
+      await page.click("#settings-tab-look");
+      await page.click("#settings-tab-offset");
+      await page.click("#intro #offset-minus");
+      assert.equal(await page.locator("#intro #offset-value").textContent(), "0,0 s");
       assert.equal(await page.locator("#intro-next").textContent(), "Fertig");
       await page.click("#intro-next");
       await page.waitForSelector("#intro", { state: "hidden" });
@@ -320,6 +334,29 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
         document.documentElement.dataset.theme,
       ]), ["xpeng", "dark", "m", "dark"]);
       assert.equal(await page.locator("#help").count(), 0);
+
+      // Sprache wechseln: Englisch, dann Türkisch, dann zurück auf Deutsch.
+      await page.click("#settings");
+      await page.getByRole("button", { name: "English", exact: true }).click();
+      assert.equal(await page.locator("#intro-title").textContent(), "Settings");
+      assert.equal(await page.locator("#settings-tab-car").textContent(), "Car");
+      await page.click("#intro-next");
+      assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+      assert.match(await page.locator("#translation-toggle").textContent(), /^Translation: /);
+      assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Al-Fatihah");
+      assert.equal(await page.locator("#feedback-link").textContent(), "Ideas & feedback");
+      await page.click("#settings");
+      await page.getByRole("button", { name: "Türkçe", exact: true }).click();
+      assert.equal(await page.locator("#intro-title").textContent(), "Ayarlar");
+      await page.click("#intro-next");
+      assert.match(await page.locator("#translation-toggle").textContent(), /^Meal: /);
+      assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Fâtiha");
+      await page.reload();
+      assert.equal(await page.evaluate(() => document.documentElement.lang), "tr");
+      await page.click("#settings");
+      await page.getByRole("button", { name: "Deutsch", exact: true }).click();
+      await page.click("#intro-next");
+      assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Fâtiha · Die Eröffnung");
 
       // Feedback: Link unten mit Adresse, Betreff und gewähltem Auto.
       const href = await page.locator("#feedback-link").getAttribute("href");
@@ -362,21 +399,25 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await page.goto(site.url);
       await page.click("#surah-112");
       // Vers 2 wird angefragt, während Vers 1 noch aktiv ist.
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Pause");
+      // Abspielen/Pause ist ein Symbol, kein Wort.
+      assert.equal((await page.locator("#quran-play").textContent()).trim(), "");
+      assert.equal(await page.locator("#quran-play svg.icon-pause").isVisible(), true);
+      assert.equal(await page.locator("#quran-play svg.icon-play").isVisible(), false);
       const start = Date.now();
       while (!requests.includes("112_2.mp3") && Date.now() - start < 5000) await page.waitForTimeout(50);
       assert.ok(requests.includes("112_2.mp3"), `nicht vorgeladen: ${requests.join(", ")}`);
       assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "1");
       // Danach läuft Vers 2 aus dem vorgeladenen Player, ohne zweite Anfrage.
       await page.waitForFunction(() => document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent === "2", null, { timeout: 10_000 });
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Pause");
       assert.equal(requests.filter((name) => name === "112_2.mp3").length, 1);
       // Laufenden Vers antippen pausiert, nochmal antippen spielt weiter.
       await page.locator("#quran-stage .ayah.active").click({ position: { x: 40, y: 40 } });
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Abspielen");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Abspielen");
       assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "2");
       await page.locator("#quran-stage .ayah.active").click({ position: { x: 40, y: 40 } });
-      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.getAttribute("aria-label") === "Pause");
       assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "2");
       // Und Vers 3 ist schon wieder vorgeladen.
       const again = Date.now();

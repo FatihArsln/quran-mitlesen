@@ -19,17 +19,21 @@
   <body>
     <header class="topbar">
       <p class="brand">QuranCar</p>
-      <button type="button" id="resume" class="primary resume" hidden>Weiterhören</button>
-      <div class="offset" title="Positiver Versatz hebt das Wort früher hervor">
-        <span class="offset-label" id="offset-help">Versatz</span>
-        <button type="button" id="offset-minus" aria-describedby="offset-help">−0,5 s</button>
-        <strong id="offset-value">0,0 s</strong>
-        <button type="button" id="offset-plus" aria-describedby="offset-help">+0,5 s</button>
-      </div>
-      <button type="button" id="info" class="icon-button" aria-haspopup="dialog" aria-label="Info: Was ist QuranCar und wie funktioniert es?" title="Info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.5" fill="currentColor"/></svg></button>
-      <button type="button" id="settings" class="icon-button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="resume" class="primary resume" hidden></button>
+      <button type="button" id="info" class="icon-button" aria-haspopup="dialog" aria-label="Info: Was ist QuranCar und wie funktioniert es?" data-i18n-aria="app.info" title="Info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.5" fill="currentColor"/></svg></button>
+      <button type="button" id="settings" class="icon-button" aria-haspopup="dialog" aria-label="Einstellungen" data-i18n-aria="app.settings" title="Einstellungen" data-i18n-title="app.settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
       <button type="button" id="fullscreen">Vollbild</button>
     </header>
+
+    <!-- Versatz der Wortmarkierung: wird im Zahnrad unter „Wortmarkierung“ angezeigt. -->
+    <div id="offset-home" hidden>
+      <div class="offset" id="offset-control">
+        <span class="offset-label" id="offset-help" data-i18n="app.offset">Versatz</span>
+        <button type="button" id="offset-minus" aria-describedby="offset-help" aria-label="Markierung 0,5 Sekunden später" data-i18n-aria="app.offsetMinus">−0,5 s</button>
+        <strong id="offset-value" aria-live="polite">0,0 s</strong>
+        <button type="button" id="offset-plus" aria-describedby="offset-help" aria-label="Markierung 0,5 Sekunden früher" data-i18n-aria="app.offsetPlus">+0,5 s</button>
+      </div>
+    </div>
 
     <p id="status" class="status is-empty" role="status"></p>
 
@@ -37,21 +41,21 @@
       <section class="panel quran">
         <div class="quran-layout">
           <aside class="surah-rail" id="surah-rail">
-            <label class="sr" for="surah-filter">Sure suchen</label>
-            <input id="surah-filter" type="search" placeholder="Sure suchen" autocomplete="off" />
+            <label class="sr" for="surah-filter" data-i18n="app.search">Sure suchen</label>
+            <input id="surah-filter" type="search" placeholder="Sure suchen" data-i18n-placeholder="app.search" autocomplete="off" />
             <div id="surah-list" class="surah-list" role="list"></div>
           </aside>
           <div class="quran-main">
             <div class="toolbar quran-toolbar">
               <button type="button" id="surah-toggle" aria-expanded="true" aria-controls="surah-rail">Suren</button>
               <h1 id="quran-heading" class="quran-heading">Sure wählen</h1>
-              <label class="sr" for="reciter">Rezitator</label>
-              <select id="reciter" aria-label="Rezitator"></select>
+              <label class="sr" for="reciter" data-i18n="app.reciter">Rezitator</label>
+              <select id="reciter" aria-label="Rezitator" data-i18n-aria="app.reciter"></select>
               <button type="button" id="translation-toggle" class="menu-toggle" aria-expanded="false" aria-controls="translation-menu">Übersetzung: Aus</button>
               <div class="transport compact">
-                <button type="button" id="quran-prev" disabled aria-label="Vorheriger Vers">‹</button>
-                <button type="button" id="quran-play" class="primary" disabled>Abspielen</button>
-                <button type="button" id="quran-next" disabled aria-label="Nächster Vers">›</button>
+                <button type="button" id="quran-prev" disabled aria-label="Vorheriger Vers" data-i18n-aria="app.prev">‹</button>
+                <button type="button" id="quran-play" class="primary play-button" disabled aria-label="Abspielen" data-state="play"><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+                <button type="button" id="quran-next" disabled aria-label="Nächster Vers" data-i18n-aria="app.next">›</button>
               </div>
             </div>
             <div id="quran-stage" class="stage" aria-live="off"></div>
@@ -60,18 +64,18 @@
       </section>
     </main>
 
-    <button type="button" id="focus-close" class="focus-close" aria-label="Vollbild schließen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button type="button" id="focus-close" class="focus-close" aria-label="Vollbild schließen" data-i18n-aria="app.focusClose"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 
     <div id="focus-chrome" class="focus-chrome" hidden>
-      <button type="button" id="focus-exit">Vollbild beenden</button>
-      <button type="button" id="focus-pause">Pause</button>
+      <button type="button" id="focus-exit" data-i18n="app.focusExit">Vollbild beenden</button>
+      <button type="button" id="focus-pause" class="play-button" aria-label="Pause" data-state="pause"><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
     </div>
 
-    <div id="translation-menu" class="menu-panel" role="group" aria-label="Übersetzung wählen" hidden>
-      <p class="menu-title">Übersetzung</p>
-      <button type="button" id="translation-off" aria-pressed="true">Aus</button>
-      <button type="button" id="translation-de" aria-pressed="false">Deutsch</button>
-      <button type="button" id="translation-elmalili" aria-pressed="false">Türkçe – Elmalılı (orijinal)</button>
+    <div id="translation-menu" class="menu-panel" role="group" aria-label="Übersetzung wählen" data-i18n-aria="app.translationMenu" hidden>
+      <p class="menu-title" data-i18n="app.translation">Übersetzung</p>
+      <button type="button" id="translation-off" aria-pressed="true" data-i18n="app.trOff">Aus</button>
+      <button type="button" id="translation-de" aria-pressed="false" data-i18n="app.trDe">Deutsch</button>
+      <button type="button" id="translation-elmalili" aria-pressed="false" data-i18n="app.trElmalili">Türkçe – Elmalılı (orijinal)</button>
     </div>
 
     <template id="icon-repeat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
@@ -80,19 +84,19 @@
       <div class="intro-card">
         <div id="intro-body" class="intro-body"></div>
         <div class="intro-nav">
-          <button type="button" id="intro-skip">Überspringen</button>
+          <button type="button" id="intro-skip" data-i18n="intro.skip">Überspringen</button>
           <span id="intro-count" class="intro-count" aria-live="polite"></span>
-          <button type="button" id="intro-back">Zurück</button>
+          <button type="button" id="intro-back" data-i18n="intro.back">Zurück</button>
           <button type="button" id="intro-next" class="primary">Weiter</button>
         </div>
       </div>
     </div>
 
     <footer class="site-footer">
-      <a id="feedback-link" class="feedback-link" href="mailto:info@klaryo.de?subject=Feedback%20zu%20QuranCar">Ideen &amp; Feedback</a>
-      <a href="./impressum.html">Impressum</a>
-      <a href="./datenschutz.html">Datenschutz</a>
-      <a href="./quellen.html">Quellen</a>
+      <a id="feedback-link" class="feedback-link" href="mailto:info@klaryo.de?subject=Feedback%20zu%20QuranCar" data-i18n="app.feedback">Ideen &amp; Feedback</a>
+      <a href="./impressum.html" data-i18n="app.imprint">Impressum</a>
+      <a href="./datenschutz.html" data-i18n="app.privacy">Datenschutz</a>
+      <a href="./quellen.html" data-i18n="app.sources">Quellen</a>
     </footer>
 
     <noscript><p class="status is-error">Diese Seite braucht JavaScript.</p></noscript>

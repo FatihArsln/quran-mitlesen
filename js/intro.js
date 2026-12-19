@@ -1,28 +1,22 @@
 /**
- * Erster Besuch: Auto wählen, Schriftgröße einstellen, kurze Anleitung.
+ * Erster Besuch: Sprache, Willkommen, Auto, Schriftgröße/Farben, kurze Anleitung.
  * Über „i“ (Erklärung) und das Zahnrad (Einstellungen) jederzeit wieder aufrufbar.
  */
 
-export const CARS = [
-  { id: "tesla-3y", label: "Tesla Model 3 / Model Y" },
-  { id: "tesla-sx", label: "Tesla Model S / Model X" },
-  { id: "xpeng", label: "Xpeng (z. B. G6, G9, X9)" },
-  { id: "other", label: "Anderes Auto" },
-  { id: "phone", label: "Handy oder Tablet" },
-];
+import { LANGS, getLang, setLang, t } from "./i18n.js";
+
+/** Namen kommen aus i18n.js (car.<id>, scale.<id>, theme.<id>, stepN.*). */
+export const CARS = [{ id: "tesla-3y" }, { id: "tesla-sx" }, { id: "xpeng" }, { id: "other" }, { id: "phone" }];
 
 /** Schriftgrößen. Der Wert ist der Faktor für die ganze Seite. */
 export const SCALES = [
-  { id: "s", label: "Klein", factor: 0.9 },
-  { id: "m", label: "Normal", factor: 1 },
-  { id: "l", label: "Groß", factor: 1.15 },
-  { id: "xl", label: "Sehr groß", factor: 1.3 },
+  { id: "s", factor: 0.9 },
+  { id: "m", factor: 1 },
+  { id: "l", factor: 1.15 },
+  { id: "xl", factor: 1.3 },
 ];
 
-export const THEMES = [
-  { id: "dark", label: "Dunkel" },
-  { id: "light", label: "Hell" },
-];
+export const THEMES = [{ id: "dark" }, { id: "light" }];
 
 /** Startgröße je Auto. Werte nach Test im echten Auto anpassen. */
 const CAR_SCALE = {
@@ -34,31 +28,12 @@ const CAR_SCALE = {
 };
 
 const STEPS = [
-  {
-    title: "Sure antippen",
-    text: "Tippe in der Liste auf eine Sure. Sie startet sofort. Nach dem letzten Vers geht es automatisch mit der nächsten Sure weiter.",
-  },
-  {
-    title: "Vers antippen und wiederholen",
-    text: "Tippe auf einen Vers, um dorthin zu springen. Tippst du auf den Vers, der gerade läuft, pausiert er; nochmal tippen spielt weiter. Am aktuellen Vers steht rechts oben „5×“: Antippen wiederholt diesen Vers fünfmal.",
-  },
-  {
-    title: "Vollbild",
-    text: "Mit „Vollbild“ oben rechts wird der Text groß und die Knöpfe verschwinden. Das X oben links schließt das Vollbild wieder.",
-  },
-  {
-    title: "Weiterhören",
-    text: "Die Seite merkt sich, wo du aufgehört hast. Beim nächsten Mal steht oben „Weiterhören“, ein Tipp genügt. Oben findest du außerdem das i für diese Erklärung und das Zahnrad für Auto, Schriftgröße und Hell/Dunkel.",
-  },
-  {
-    title: "Übersetzung und Rezitator",
-    text: "Unten tippst du auf „Übersetzung“ und wählst Aus, Deutsch oder Türkisch. Daneben wählst du den Rezitator. Bitte nicht während der Fahrt bedienen.",
-  },
-  {
-    title: "Deine Ideen sind willkommen",
-    text: "QuranCar wird mit eurer Hilfe besser. Fehlt dir etwas, ist etwas schwer zu lesen oder hast du einen Fehler gefunden? Schreib uns einfach, jede Rückmeldung hilft.",
-    feedback: true,
-  },
+  { key: "step1" },
+  { key: "step2" },
+  { key: "step3" },
+  { key: "step4" },
+  { key: "step5" },
+  { key: "step6", feedback: true },
 ];
 
 export function themeById(id) {
@@ -79,18 +54,18 @@ export const FEEDBACK_MAIL = "info@klaryo.de";
 export function feedbackHref(carId) {
   const car = carById(carId);
   const lines = [
-    "Hallo,",
+    t("mail.hello"),
     "",
-    "mein Vorschlag / was mir aufgefallen ist:",
+    t("mail.prompt"),
     "",
     "",
     "",
     "---",
-    `Auto: ${car ? car.label : "nicht gewählt"}`,
-    `Bildschirm: ${window.innerWidth} × ${window.innerHeight}`,
-    "(Diese zwei Zeilen kannst du gern löschen.)",
+    t("mail.car", { car: car ? t(`car.${car.id}`) : t("mail.noCar") }),
+    t("mail.screen", { w: window.innerWidth, h: window.innerHeight }),
+    t("mail.delete"),
   ];
-  const subject = encodeURIComponent("Feedback zu QuranCar");
+  const subject = encodeURIComponent(t("mail.subject"));
   const body = encodeURIComponent(lines.join("\n"));
   return `mailto:${FEEDBACK_MAIL}?subject=${subject}&body=${body}`;
 }
@@ -119,7 +94,7 @@ export function applyScale(id) {
  *  - "settings": Zahnrad – Auto, Schriftgröße, Hell/Dunkel auf einer Seite
  * @param {{ read: (name: string) => string | null, write: (name: string, value: string) => void }} store
  */
-export function setupIntro(store) {
+export function setupIntro(store, { onLangChange = () => {} } = {}) {
   const dialog = document.getElementById("intro");
   const body = document.getElementById("intro-body");
   const back = document.getElementById("intro-back");
@@ -133,12 +108,16 @@ export function setupIntro(store) {
   let car = carById(store.read("car"))?.id || null;
   let scale = scaleById(store.read("scale")).id;
   let theme = themeById(store.read("theme")).id;
-  let settingsTab = "car";
+  let settingsTab = "lang";
   const SETTINGS_TABS = [
-    { id: "car", label: "Auto" },
-    { id: "look", label: "Darstellung" },
-    { id: "size", label: "Schriftgröße" },
+    { id: "lang", key: "settings.lang" },
+    { id: "car", key: "settings.car" },
+    { id: "look", key: "settings.look" },
+    { id: "size", key: "settings.size" },
+    { id: "offset", key: "settings.offset" },
   ];
+  const offsetControl = document.getElementById("offset-control");
+  const offsetHome = document.getElementById("offset-home");
 
   applyScale(scale);
   applyTheme(theme);
@@ -172,13 +151,29 @@ export function setupIntro(store) {
     const link = document.createElement("a");
     link.className = "intro-feedback";
     link.href = feedbackHref(car);
-    link.textContent = `Idee schicken an ${FEEDBACK_MAIL}`;
+    link.textContent = t("intro.feedbackButton", { mail: FEEDBACK_MAIL });
     return link;
   }
 
   function updateFeedbackLink() {
     const footer = document.getElementById("feedback-link");
     if (footer) footer.href = feedbackHref(car);
+  }
+
+  function langChoices(onPicked) {
+    const list = group("intro-choices intro-scales");
+    for (const option of LANGS) {
+      const button = choiceButton(option.label, getLang() === option.id, () => {
+        store.write("lang", option.id);
+        setLang(option.id);
+        updateFeedbackLink();
+        onLangChange();
+        onPicked();
+      });
+      button.lang = option.id;
+      list.append(button);
+    }
+    return list;
   }
 
   function group(className = "intro-choices") {
@@ -190,7 +185,7 @@ export function setupIntro(store) {
   function carChoices(onPicked) {
     const list = group();
     for (const option of CARS) {
-      list.append(choiceButton(option.label, car === option.id, () => {
+      list.append(choiceButton(t(`car.${option.id}`), car === option.id, () => {
         car = option.id;
         store.write("car", car);
         updateFeedbackLink();
@@ -207,7 +202,7 @@ export function setupIntro(store) {
   function lookChoices() {
     const sizes = group("intro-choices intro-scales");
     for (const option of SCALES) {
-      sizes.append(choiceButton(option.label, scale === option.id, () => {
+      sizes.append(choiceButton(t(`scale.${option.id}`), scale === option.id, () => {
         scale = option.id;
         store.write("scale", scale);
         applyScale(scale);
@@ -216,7 +211,7 @@ export function setupIntro(store) {
     }
     const themes = group("intro-choices intro-scales");
     for (const option of THEMES) {
-      themes.append(choiceButton(option.label, theme === option.id, () => {
+      themes.append(choiceButton(t(`theme.${option.id}`), theme === option.id, () => {
         theme = option.id;
         store.write("theme", theme);
         applyTheme(theme);
@@ -232,49 +227,51 @@ export function setupIntro(store) {
   }
 
   const PAGE = {
+    lang: () => {
+      body.append(heading(t("intro.langTitle")));
+      body.append(langChoices(() => {
+        page += 1;
+        render();
+      }));
+    },
     welcome: () => {
-      const safety = paragraph("Bitte nicht während der Fahrt bedienen. Nur im Stand bzw. für Beifahrer.");
+      const safety = paragraph(t("intro.safety"));
       safety.className = "intro-safety";
       body.append(
-        heading("Willkommen bei QuranCar"),
+        heading(t("intro.welcomeTitle")),
         safety,
-        paragraph("QuranCar spielt dir den Quran im Auto vor, und du liest groß auf dem Bildschirm mit: Vers für Vers, Wort für Wort markiert, auf Wunsch mit deutscher oder türkischer Übersetzung."),
-        paragraph("Die Seite ist kostenlos, ohne Werbung und ohne Anmeldung. Sie ist für den Browser im Auto gemacht, zum Beispiel im Tesla, und funktioniert auch auf Handy oder Tablet."),
-        paragraph("QuranCar ist ein unabhängiges Projekt und steht in keiner Verbindung zu den genannten Autoherstellern. Die Marken gehören ihren jeweiligen Inhabern."),
-        paragraph(mode === "first"
-          ? "In den nächsten Schritten wählst du dein Auto und die Schriftgröße, dann zeigen wir dir kurz, wie alles funktioniert."
-          : "Auf den nächsten Seiten siehst du kurz, wie alles funktioniert. Auto, Schriftgröße und Hell/Dunkel änderst du über das Zahnrad oben."),
+        paragraph(t("intro.welcome1")),
+        paragraph(t("intro.welcome2")),
+        paragraph(t("intro.independent")),
+        paragraph(mode === "first" ? t("intro.welcomeFirst") : t("intro.welcomeInfo")),
       );
       if (mode === "info") {
-        body.append(paragraph("Du hast eine Idee oder etwas klappt nicht? Schreib uns, wir freuen uns über jede Rückmeldung."), feedbackButton());
+        body.append(paragraph(t("intro.welcomeFeedback")), feedbackButton());
       }
     },
     car: () => {
-      body.append(heading("Welches Auto fährst du?"), paragraph("Damit die Seite auf deinem Bildschirm gut lesbar ist."));
+      body.append(heading(t("intro.carTitle")), paragraph(t("intro.carText")));
       body.append(carChoices(() => {
         page += 1;
         render();
       }));
     },
     look: () => {
-      body.append(
-        heading("Schriftgröße und Farben"),
-        paragraph("Wähle die Größe, die du im Auto gut lesen kannst, und ob die Seite dunkel oder hell sein soll. Die Seite ändert sich sofort mit."),
-      );
+      body.append(heading(t("intro.lookTitle")), paragraph(t("intro.lookText")));
       const { sizes, themes, sample } = lookChoices();
       body.append(sizes, themes, sample);
     },
     settings: () => {
-      body.append(heading("Einstellungen"));
+      body.append(heading(t("settings.title")));
       const layout = group("settings-layout");
       const nav = document.createElement("nav");
       nav.className = "settings-nav";
-      nav.setAttribute("aria-label", "Kategorien");
+      nav.setAttribute("aria-label", t("settings.nav"));
       for (const tab of SETTINGS_TABS) {
         const button = document.createElement("button");
         button.type = "button";
         button.id = `settings-tab-${tab.id}`;
-        button.textContent = tab.label;
+        button.textContent = t(tab.key);
         if (settingsTab === tab.id) button.setAttribute("aria-current", "true");
         button.addEventListener("click", () => {
           settingsTab = tab.id;
@@ -286,12 +283,17 @@ export function setupIntro(store) {
       const panel = document.createElement("section");
       panel.className = "settings-panel";
       const { sizes, themes, sample } = lookChoices();
-      if (settingsTab === "car") {
-        panel.append(heading("Auto", "h3"), paragraph("Damit die Seite auf deinem Bildschirm gut lesbar ist."), carChoices(render));
+      if (settingsTab === "lang") {
+        panel.append(heading(t("settings.lang"), "h3"), paragraph(t("settings.langText")), langChoices(render));
+      } else if (settingsTab === "car") {
+        panel.append(heading(t("settings.car"), "h3"), paragraph(t("intro.carText")), carChoices(render));
       } else if (settingsTab === "look") {
-        panel.append(heading("Darstellung", "h3"), paragraph("Dunkel ist nachts angenehmer, hell bei Sonne besser lesbar."), themes);
+        panel.append(heading(t("settings.look"), "h3"), paragraph(t("settings.lookText")), themes);
+      } else if (settingsTab === "offset") {
+        panel.append(heading(t("settings.offset"), "h3"), paragraph(t("settings.offsetText1")), paragraph(t("settings.offsetText2")));
+        if (offsetControl) panel.append(offsetControl);
       } else {
-        panel.append(heading("Schriftgröße", "h3"), paragraph("Die Seite ändert sich sofort mit."), sizes, sample);
+        panel.append(heading(t("settings.size"), "h3"), paragraph(t("settings.sizeText")), sizes, sample);
       }
       layout.append(nav, panel);
       body.append(layout);
@@ -300,26 +302,30 @@ export function setupIntro(store) {
 
   function pagesFor(kind) {
     const steps = STEPS.map((step) => () => {
-      body.append(heading(step.title), paragraph(step.text));
+      body.append(heading(t(`${step.key}.title`)), paragraph(t(`${step.key}.text`)));
       if (step.feedback) body.append(feedbackButton());
     });
     if (kind === "settings") return [PAGE.settings];
     if (kind === "info") return [PAGE.welcome, ...steps];
-    return [PAGE.welcome, PAGE.car, PAGE.look, ...steps];
+    return [PAGE.lang, PAGE.welcome, PAGE.car, PAGE.look, ...steps];
   }
 
   function render() {
+    // Versatz-Knöpfe vor dem Neuzeichnen zurücklegen, damit sie erhalten bleiben.
+    if (offsetControl && offsetHome && offsetControl.parentElement !== offsetHome) offsetHome.append(offsetControl);
     body.replaceChildren();
     pages[page]();
     const total = pages.length;
     const last = page === total - 1;
-    const isCarPage = pages[page] === PAGE.car;
+    const isCarPage = pages[page] === PAGE.car || pages[page] === PAGE.lang;
     count.textContent = total > 1 ? `${page + 1} / ${total}` : "";
     back.hidden = page === 0;
     next.hidden = isCarPage;
-    if (mode === "settings") next.textContent = "Fertig";
-    else if (page === 0) next.textContent = "Los";
-    else next.textContent = last ? "Los geht's" : "Weiter";
+    skip.textContent = t("intro.skip");
+    back.textContent = t("intro.back");
+    if (mode === "settings") next.textContent = t("intro.finish");
+    else if (pages[page] === PAGE.welcome) next.textContent = t("intro.start");
+    else next.textContent = last ? t("intro.done") : t("intro.next");
     skip.hidden = last;
     const choice = body.querySelector("[aria-pressed='true']") || body.querySelector("button");
     if (mode === "settings") (body.querySelector("[aria-current='true']") || next).focus();
@@ -332,7 +338,7 @@ export function setupIntro(store) {
     mode = kind;
     pages = pagesFor(kind);
     page = 0;
-    settingsTab = "car";
+    settingsTab = "lang";
     dialog.dataset.mode = kind;
     dialog.hidden = false;
     document.body.classList.add("has-intro");
@@ -340,6 +346,7 @@ export function setupIntro(store) {
   }
 
   function close() {
+    if (offsetControl && offsetHome && offsetControl.parentElement !== offsetHome) offsetHome.append(offsetControl);
     dialog.hidden = true;
     document.body.classList.remove("has-intro");
     store.write("intro", "1");
