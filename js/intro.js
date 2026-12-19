@@ -48,7 +48,7 @@ const STEPS = [
   },
   {
     title: "Weiterhören",
-    text: "Die Seite merkt sich, wo du aufgehört hast. Beim nächsten Mal steht oben „Weiterhören“, ein Tipp genügt. Oben findest du außerdem das i für diese Erklärung und das Zahnrad für Auto, Schriftgröße und Hell/Dunkel.",
+    text: "Die Seite merkt sich, wo du aufgehört hast. Beim nächsten Mal steht oben „Weiterhören“, ein Tipp genügt. Oben findest du außerdem das i für diese Erklärung und das Zahnrad für Auto, Hell/Dunkel, Schriftgröße und Wortmarkierung.",
   },
   {
     title: "Übersetzung und Rezitator",
@@ -138,7 +138,10 @@ export function setupIntro(store) {
     { id: "car", label: "Auto" },
     { id: "look", label: "Darstellung" },
     { id: "size", label: "Schriftgröße" },
+    { id: "offset", label: "Wortmarkierung" },
   ];
+  const offsetControl = document.getElementById("offset-control");
+  const offsetHome = document.getElementById("offset-home");
 
   applyScale(scale);
   applyTheme(theme);
@@ -243,7 +246,7 @@ export function setupIntro(store) {
         paragraph("QuranCar ist ein unabhängiges Projekt und steht in keiner Verbindung zu den genannten Autoherstellern. Die Marken gehören ihren jeweiligen Inhabern."),
         paragraph(mode === "first"
           ? "In den nächsten Schritten wählst du dein Auto und die Schriftgröße, dann zeigen wir dir kurz, wie alles funktioniert."
-          : "Auf den nächsten Seiten siehst du kurz, wie alles funktioniert. Auto, Schriftgröße und Hell/Dunkel änderst du über das Zahnrad oben."),
+          : "Auf den nächsten Seiten siehst du kurz, wie alles funktioniert. Auto, Hell/Dunkel, Schriftgröße und Wortmarkierung änderst du über das Zahnrad oben."),
       );
       if (mode === "info") {
         body.append(paragraph("Du hast eine Idee oder etwas klappt nicht? Schreib uns, wir freuen uns über jede Rückmeldung."), feedbackButton());
@@ -290,6 +293,13 @@ export function setupIntro(store) {
         panel.append(heading("Auto", "h3"), paragraph("Damit die Seite auf deinem Bildschirm gut lesbar ist."), carChoices(render));
       } else if (settingsTab === "look") {
         panel.append(heading("Darstellung", "h3"), paragraph("Dunkel ist nachts angenehmer, hell bei Sonne besser lesbar."), themes);
+      } else if (settingsTab === "offset") {
+        panel.append(
+          heading("Wortmarkierung", "h3"),
+          paragraph("Während der Rezitation leuchtet das Wort auf, das gerade gesprochen wird. Läuft die Markierung der Stimme hinterher, tippe auf +0,5 s (früher). Läuft sie voraus, auf −0,5 s (später)."),
+          paragraph("Normal ist 0,0 s. Nötig ist das meist nur, wenn der Ton über Bluetooth etwas verzögert ankommt."),
+        );
+        if (offsetControl) panel.append(offsetControl);
       } else {
         panel.append(heading("Schriftgröße", "h3"), paragraph("Die Seite ändert sich sofort mit."), sizes, sample);
       }
@@ -309,6 +319,8 @@ export function setupIntro(store) {
   }
 
   function render() {
+    // Versatz-Knöpfe vor dem Neuzeichnen zurücklegen, damit sie erhalten bleiben.
+    if (offsetControl && offsetHome && offsetControl.parentElement !== offsetHome) offsetHome.append(offsetControl);
     body.replaceChildren();
     pages[page]();
     const total = pages.length;
@@ -340,6 +352,7 @@ export function setupIntro(store) {
   }
 
   function close() {
+    if (offsetControl && offsetHome && offsetControl.parentElement !== offsetHome) offsetHome.append(offsetControl);
     dialog.hidden = true;
     document.body.classList.remove("has-intro");
     store.write("intro", "1");

@@ -310,6 +310,15 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await page.click("#settings-tab-size");
       await page.getByRole("button", { name: "Normal", exact: true }).click();
       assert.equal(await page.locator("#settings-tab-size").getAttribute("aria-current"), "true");
+      // Versatz liegt jetzt im Zahnrad unter „Wortmarkierung“, nicht mehr oben.
+      assert.equal(await page.locator(".topbar #offset-plus").count(), 0);
+      await page.click("#settings-tab-offset");
+      await page.click("#intro #offset-plus");
+      assert.equal(await page.locator("#intro #offset-value").textContent(), "+0,5 s");
+      await page.click("#settings-tab-look");
+      await page.click("#settings-tab-offset");
+      await page.click("#intro #offset-minus");
+      assert.equal(await page.locator("#intro #offset-value").textContent(), "0,0 s");
       assert.equal(await page.locator("#intro-next").textContent(), "Fertig");
       await page.click("#intro-next");
       await page.waitForSelector("#intro", { state: "hidden" });

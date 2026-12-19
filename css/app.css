@@ -201,7 +201,10 @@ input { flex: 1; min-width: 0; }
   gap: 8px;
 }
 
-.offset { margin-left: auto; }
+#info { margin-left: auto; }
+.settings-panel .offset { margin-top: 14px; gap: 12px; }
+.settings-panel .offset-label { display: inline; }
+.settings-panel .offset strong { font-size: 1.4rem; }
 
 .offset-label {
   color: var(--muted);

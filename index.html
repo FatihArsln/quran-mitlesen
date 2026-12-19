@@ -20,16 +20,20 @@
     <header class="topbar">
       <p class="brand">QuranCar</p>
       <button type="button" id="resume" class="primary resume" hidden>Weiterhören</button>
-      <div class="offset" title="Positiver Versatz hebt das Wort früher hervor">
-        <span class="offset-label" id="offset-help">Versatz</span>
-        <button type="button" id="offset-minus" aria-describedby="offset-help">−0,5 s</button>
-        <strong id="offset-value">0,0 s</strong>
-        <button type="button" id="offset-plus" aria-describedby="offset-help">+0,5 s</button>
-      </div>
       <button type="button" id="info" class="icon-button" aria-haspopup="dialog" aria-label="Info: Was ist QuranCar und wie funktioniert es?" title="Info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.5" fill="currentColor"/></svg></button>
       <button type="button" id="settings" class="icon-button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
       <button type="button" id="fullscreen">Vollbild</button>
     </header>
+
+    <!-- Versatz der Wortmarkierung: wird im Zahnrad unter „Wortmarkierung“ angezeigt. -->
+    <div id="offset-home" hidden>
+      <div class="offset" id="offset-control">
+        <span class="offset-label" id="offset-help">Versatz</span>
+        <button type="button" id="offset-minus" aria-describedby="offset-help" aria-label="Markierung 0,5 Sekunden später">−0,5 s</button>
+        <strong id="offset-value" aria-live="polite">0,0 s</strong>
+        <button type="button" id="offset-plus" aria-describedby="offset-help" aria-label="Markierung 0,5 Sekunden früher">+0,5 s</button>
+      </div>
+    </div>
 
     <p id="status" class="status is-empty" role="status"></p>
 
