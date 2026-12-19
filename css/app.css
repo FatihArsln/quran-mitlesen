@@ -596,14 +596,17 @@ body.is-focus .site-footer {
 body.is-focus .panel { padding: 0; }
 
 body.is-focus .quran-layout,
-body.is-focus .quran-main {
+body.is-focus .quran-main,
+body.is-focus .quran-layout.is-list-open .quran-main {
   display: flex;
   flex: 1;
   min-height: 0;
   width: 100%;
 }
 
+body.is-focus .quran-layout.is-list-open .stage,
 body.is-focus .stage {
+  display: block;
   mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
 }
 

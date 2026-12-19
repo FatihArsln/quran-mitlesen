@@ -77,8 +77,8 @@ describe("Vollbild und Netz", () => {
         }
       });
       await page.addInitScript(() => {
-        localStorage.setItem("tesla-karaoke.translation", "tr");
-        localStorage.setItem("tesla-karaoke.offset", "1.5");
+        localStorage.setItem("quran-mitlesen.translation", "tr");
+        localStorage.setItem("quran-mitlesen.offset", "1.5");
       });
       await page.goto(site.url);
       assert.equal(await page.title(), "QuranCar");
@@ -90,11 +90,9 @@ describe("Vollbild und Netz", () => {
       assert.equal(await page.locator("#offset-value").textContent(), "+1,5 s");
       const stored = await page.evaluate(() => ({
         translation: localStorage.getItem("quran-mitlesen.translation"),
-        legacy: localStorage.getItem("tesla-karaoke.translation"),
         offset: localStorage.getItem("quran-mitlesen.offset"),
       }));
       assert.equal(stored.translation, "de");
-      assert.equal(stored.legacy, null);
       assert.equal(stored.offset, "1.5");
 
       await page.evaluate(() => {
@@ -111,7 +109,7 @@ describe("Vollbild und Netz", () => {
       assert.equal(await page.locator(".site-footer").isHidden(), true);
       assert.match(focus.family, /Manrope/);
 
-      await page.locator("#quran-stage").click({ position: { x: 40, y: 40 } });
+      await page.locator("#quran-stage").click({ position: { x: 220, y: 220 } });
       await page.waitForSelector("#focus-exit", { state: "visible" });
       assert.equal(await page.locator("#focus-exit").textContent(), "Vollbild beenden");
       await page.click("#focus-exit");

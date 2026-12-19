@@ -2,7 +2,7 @@ import { findActiveWordRange, isAllowedAudioUrl } from "./quran-timing.js";
 import { foldTurkish } from "./fold.js";
 import { fetchSurahRecitation } from "./quran-api.js";
 import { indexElmalili, loadElmaliliSurah } from "./elmalili.js";
-import { LEGACY_PREFIX, STORE_PREFIX, migratePreferences, translationChoice } from "./preferences.js";
+import { STORE_PREFIX, migratePreferences, translationChoice } from "./preferences.js";
 import { SURAHS } from "./surahs.js";
 import { DEFAULT_RECITER_ID, RECITERS } from "./reciters.js";
 import { setupIntro } from "./intro.js";
@@ -40,7 +40,6 @@ function readStore(name) {
 function writeStore(name, value) {
   try {
     localStorage.setItem(STORE_PREFIX + name, String(value));
-    localStorage.removeItem(LEGACY_PREFIX + name);
   } catch {
     /* Privater Modus */
   }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { LEGACY_PREFIX, STORE_PREFIX, migratePreferences, translationChoice } from "../js/preferences.js";
+import { STORE_PREFIX, migratePreferences, translationChoice } from "../js/preferences.js";
 
 function memoryStorage(initial = {}) {
   const data = { ...initial };
@@ -21,17 +21,14 @@ function memoryStorage(initial = {}) {
 describe("Gespeicherte Einstellungen", () => {
   it("setzt eine gespeicherte türkische Übersetzung auf Deutsch", () => {
     const storage = memoryStorage({
-      [`${LEGACY_PREFIX}translation`]: "tr",
-      [`${LEGACY_PREFIX}offset`]: "1.5",
-      [`${LEGACY_PREFIX}reciter`]: "7",
+      [`${STORE_PREFIX}translation`]: "tr",
+      [`${STORE_PREFIX}offset`]: "1.5",
+      [`${STORE_PREFIX}reciter`]: "7",
     });
     migratePreferences(storage);
     assert.equal(storage.data[`${STORE_PREFIX}translation`], "de");
     assert.equal(storage.data[`${STORE_PREFIX}offset`], "1.5");
     assert.equal(storage.data[`${STORE_PREFIX}reciter`], "7");
-    assert.equal(storage.data[`${LEGACY_PREFIX}translation`], undefined);
-    assert.equal(storage.data[`${LEGACY_PREFIX}offset`], undefined);
-    assert.equal(storage.data[`${LEGACY_PREFIX}reciter`], undefined);
     assert.equal(translationChoice("tr"), "de");
     assert.equal(translationChoice(storage.data[`${STORE_PREFIX}translation`]), "de");
   });
@@ -39,12 +36,10 @@ describe("Gespeicherte Einstellungen", () => {
   it("behält Deutsch, Aus und bereits neue Schlüssel", () => {
     const storage = memoryStorage({
       [`${STORE_PREFIX}translation`]: "off",
-      [`${LEGACY_PREFIX}translation`]: "tr",
       [`${STORE_PREFIX}offset`]: "0",
     });
     migratePreferences(storage);
     assert.equal(storage.data[`${STORE_PREFIX}translation`], "off");
-    assert.equal(storage.data[`${LEGACY_PREFIX}translation`], undefined);
     assert.equal(translationChoice("de"), "de");
     assert.equal(translationChoice("off"), "off");
     assert.equal(translationChoice(null), "off");

@@ -99,11 +99,8 @@ describe("Rechtstexte", () => {
     assert.equal(/youtube|lrclib|googleapis|gstatic|analytics|cookie-banner/i.test(text), false);
     assert.equal(text.includes("Art. 49"), false);
     assert.equal(text.includes("Diyanet"), false);
-    assert.ok(
-      text.includes(
-        "zuvor gespeicherte Einstellungen unter den alten Schlüsseln <code>tesla-karaoke.*</code> werden einmalig in <code>quran-mitlesen.*</code> übernommen und die alten Schlüssel entfernt",
-      ),
-    );
+    assert.equal(text.includes("tesla-karaoke"), false);
+    assert.ok(text.includes("acht Einträge (sieben Einstellungen sowie die zuletzt gehörte Stelle)"));
   });
 
   it("nennt Übersetzungen, Rezitatoren und die OFL-Schriften", () => {
