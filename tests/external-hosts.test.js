@@ -10,6 +10,7 @@ const ALLOWED = new Set([
   "api.quran.com",
   "verses.quran.com",
   "mirrors.quranicaudio.com",
+  "qurancar.de",
 ]);
 const SCRIPT_HOSTS = new Set([
   ...ALLOWED,

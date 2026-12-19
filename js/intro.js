@@ -233,10 +233,14 @@ export function setupIntro(store) {
 
   const PAGE = {
     welcome: () => {
+      const safety = paragraph("Bitte nicht während der Fahrt bedienen. Nur im Stand bzw. für Beifahrer.");
+      safety.className = "intro-safety";
       body.append(
         heading("Willkommen bei QuranCar"),
+        safety,
         paragraph("QuranCar spielt dir den Quran im Auto vor, und du liest groß auf dem Bildschirm mit: Vers für Vers, Wort für Wort markiert, auf Wunsch mit deutscher oder türkischer Übersetzung."),
         paragraph("Die Seite ist kostenlos, ohne Werbung und ohne Anmeldung. Sie ist für den Browser im Auto gemacht, zum Beispiel im Tesla, und funktioniert auch auf Handy oder Tablet."),
+        paragraph("QuranCar ist ein unabhängiges Projekt und steht in keiner Verbindung zu den genannten Autoherstellern. Die Marken gehören ihren jeweiligen Inhabern."),
         paragraph(mode === "first"
           ? "In den nächsten Schritten wählst du dein Auto und die Schriftgröße, dann zeigen wir dir kurz, wie alles funktioniert."
           : "Auf den nächsten Seiten siehst du kurz, wie alles funktioniert. Auto, Schriftgröße und Hell/Dunkel änderst du über das Zahnrad oben."),

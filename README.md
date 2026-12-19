@@ -1,20 +1,20 @@
 # QuranCar
 
-Statische Seite für den Browser im Tesla (großes Querformat, Touch, Chromium). Eine Sure wird mitgelesen: der aktuelle Vers steht in der Mitte, das aktuelle Wort wird markiert.
+Statische Seite für den Browser im Auto (großes Querformat, Touch, Chromium). Eine Sure wird mitgelesen: der aktuelle Vers steht in der Mitte, das aktuelle Wort wird markiert.
 
-**Adresse:** https://qurancar.de (vorher https://fatiharsln.github.io/quran-mitlesen/)
+**Adresse:** https://qurancar.de/
 
 Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften liegen im Repository (SIL Open Font License, `fonts/OFL-Manrope.txt` und `fonts/OFL-ScheherazadeNew.txt`). Die Seite spricht nur mit Quran.com: Texte und Wortzeiten über `api.quran.com`, Audio je nach Rezitator über `verses.quran.com` oder `mirrors.quranicaudio.com`. Audiodateien von anderen Hosts werden nicht abgespielt. Eine Content-Security-Policy steht als Meta-Tag in jeder HTML-Seite.
 
-## Im Tesla
+## Im Auto
 
-1. Die Adresse im Tesla-Browser öffnen und als Lesezeichen speichern.
+1. Die Adresse https://qurancar.de/ im Autobrowser öffnen und als Lesezeichen speichern. Die Seite ist nur im Stand bzw. für Beifahrer gedacht.
 2. Eine Sure suchen oder in der Liste antippen, den Rezitator wählen und **Abspielen** tippen.
 3. Die Rezitation kommt aus der Seite und hängt nicht am Parkmodus. Trotzdem aufmerksam fahren.
 
 **Versatz** (±0,5 s, bleibt im Browser gespeichert) verschiebt die Wortmarkierung. Ein positiver Versatz hebt das Wort früher hervor, wenn die Segmente hinter dem Ton liegen.
 
-**Vollbild** ist eine Ansicht in der Seite, weil der Tesla-Browser die Fullscreen-API oft nicht unterstützt. Es blendet alles außer Text und Übersetzung aus. Zusätzlich wird Vollbild im Browser angefragt, wenn das geht. Antippen auf die freie Fläche (nicht auf einen Vers) zeigt kurz **Vollbild beenden** und **Pause**; die Leiste verschwindet nach etwa drei Sekunden. Einen Vers antippen springt dorthin. Oben links steht im Vollbild immer ein **✕**, das das Vollbild schließt. Auf dem schmaleren Tesla-Bild (etwa 1150 Pixel) liegen die Bedienelemente in einer Zeile, die Surenliste klappt nach der Auswahl zu.
+**Vollbild** ist eine Ansicht in der Seite, weil der Tesla-Browser die Fullscreen-API oft nicht unterstützt. Es blendet alles außer Text und Übersetzung aus. Zusätzlich wird Vollbild im Browser angefragt, wenn das geht. Antippen auf die freie Fläche (nicht auf einen Vers) zeigt kurz **Vollbild beenden** und **Pause**; die Leiste verschwindet nach etwa drei Sekunden. Einen Vers antippen springt dorthin. Oben links steht im Vollbild immer ein **✕**, das das Vollbild schließt. Auf dem schmaleren Autobild (etwa 1150 Pixel) liegen die Bedienelemente in einer Zeile, die Surenliste klappt nach der Auswahl zu.
 
 ## Erster Besuch
 
@@ -26,7 +26,7 @@ Unten steht **Ideen & Feedback**, außerdem ein Knopf in der Info (i) und auf de
 
 ## Weiterhören und Wiederholen
 
-Eine Sure antippen lädt sie und spielt sofort ab. Nach dem letzten Vers geht es automatisch mit der nächsten Sure weiter (nach Sure 114 ist Schluss). Auf dem Tesla-Bildschirm füllt die offene Surenliste den ganzen Bildschirm; die Leiste mit Rezitator und Abspielen bleibt darunter.
+Eine Sure antippen lädt sie und spielt sofort ab. Nach dem letzten Vers geht es automatisch mit der nächsten Sure weiter (nach Sure 114 ist Schluss). Auf dem schmalen Autobildschirm füllt die offene Surenliste den ganzen Bildschirm; die Leiste mit Rezitator und Abspielen bleibt darunter.
 
 Die Seite merkt sich die zuletzt gespielte Stelle (Sure und Vers) im Browser. Beim nächsten Öffnen steht oben **Weiterhören · Sure Vers**; ein Tipp lädt die Sure und spielt ab dieser Stelle.
 

@@ -18,6 +18,7 @@ const DOC_HOSTS = new Set([
   "bunny.net",
   "www.kuran-meali.com.tr",
   "archive.org",
+  "qurancar.de",
 ]);
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
@@ -32,6 +33,8 @@ describe("Rechtstexte", () => {
       "33605 Bielefeld",
       "info@klaryo.de",
       "Diese Seite ist ein privates, nicht kommerzielles Projekt ohne Werbung.",
+      "QuranCar ist unabhängig und steht in keiner Verbindung zu den in der Auswahl genannten Autoherstellern, zum Beispiel Tesla und Xpeng. Die genannten Marken sind Eigentum ihrer jeweiligen Inhaber.",
+      "Bitte nicht während der Fahrt bedienen. Die Seite ist nur im Stand bzw. für Beifahrer gedacht.",
       "Haftung für Inhalte",
       "Haftung für Links",
       "Arabischer Qurantext, die deutsche Übersetzung und Rezitationen werden von Quran.com geladen.",
@@ -146,9 +149,25 @@ describe("Rechtstexte", () => {
     assert.match(index, /href="\.\/datenschutz\.html"/);
     assert.match(index, /href="\.\/quellen\.html"/);
     assert.equal(fs.existsSync(path.join(root, "favicon.ico")), true);
+    const canonical = {
+      "index.html": "https://qurancar.de/",
+      "impressum.html": "https://qurancar.de/impressum.html",
+      "datenschutz.html": "https://qurancar.de/datenschutz.html",
+      "quellen.html": "https://qurancar.de/quellen.html",
+    };
     for (const name of ["index.html", "impressum.html", "datenschutz.html", "quellen.html"]) {
-      assert.match(read(name), /rel="icon" href="\.\/favicon\.ico"/);
+      const text = read(name);
+      assert.match(text, /rel="icon" href="\.\/favicon\.ico"/);
+      assert.match(text, /<meta name="referrer" content="no-referrer" \/>/);
+      assert.match(text, /<meta name="description" content="[^"]+" \/>/);
+      assert.ok(text.includes(`<link rel="canonical" href="${canonical[name]}" />`), name);
     }
+    const robots = read("robots.txt");
+    assert.match(robots, /^User-agent: \*$/m);
+    assert.match(robots, /^Allow: \/$/m);
+    assert.match(robots, /^Sitemap: https:\/\/qurancar\.de\/sitemap\.xml$/m);
+    const sitemap = read("sitemap.xml");
+    for (const href of Object.values(canonical)) assert.ok(sitemap.includes(`<loc>${href}</loc>`), href);
     for (const name of ["impressum.html", "datenschutz.html", "quellen.html", "index.html"]) {
       const text = read(name);
       assert.ok(text.includes(CSP), `${name} CSP`);

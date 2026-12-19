@@ -248,6 +248,8 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       // Anleitung erscheint beim ersten Besuch, erste Seite: Auto.
       await page.waitForSelector("#intro", { state: "visible" });
       assert.match(await page.locator("#intro-title").textContent(), /Willkommen bei QuranCar/);
+      assert.match(await page.locator("#intro .intro-safety").textContent(), /Bitte nicht während der Fahrt bedienen/);
+      assert.match(await page.locator("#intro").textContent(), /unabhängiges Projekt/);
       await page.click("#intro-next");
       assert.match(await page.locator("#intro-title").textContent(), /Welches Auto/);
       const htmlSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
@@ -292,6 +294,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await page.click("#info");
       await page.waitForSelector("#intro", { state: "visible" });
       assert.match(await page.locator("#intro-title").textContent(), /Willkommen bei QuranCar/);
+      assert.match(await page.locator("#intro .intro-safety").textContent(), /Bitte nicht während der Fahrt bedienen/);
       await page.click("#intro-next");
       assert.match(await page.locator("#intro-title").textContent(), /Sure antippen/);
       await page.keyboard.press("Escape");
