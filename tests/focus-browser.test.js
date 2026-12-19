@@ -59,6 +59,7 @@ describe("Vollbild und Netz", () => {
       const page = await browser.newPage({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
       await page.addInitScript(() => {
         window.__csp = [];
+        localStorage.setItem("quran-mitlesen.intro", "1"); // Anleitung hat eigenen Test
         document.addEventListener("securitypolicyviolation", (event) => {
           window.__csp.push(`${event.violatedDirective} ${event.blockedURI}`);
         });
@@ -141,6 +142,7 @@ describe("Vollbild und Netz", () => {
 
       await page.click("#focus-exit");
       await page.waitForFunction(() => !document.body.classList.contains("is-focus"));
+      await page.click("#translation-toggle");
       await page.click("#translation-de");
       const loaded = page.waitForResponse((response) => response.url().includes("api.quran.com") && response.ok());
       await page.selectOption("#reciter", "6");

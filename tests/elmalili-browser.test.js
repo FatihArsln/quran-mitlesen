@@ -40,6 +40,7 @@ describe("Türkçe – Elmalılı", () => {
       const page = await browser.newPage({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
       await page.addInitScript(() => {
         window.__csp = [];
+        localStorage.setItem("quran-mitlesen.intro", "1"); // Anleitung hat eigenen Test
         document.addEventListener("securitypolicyviolation", (event) => {
           window.__csp.push(`${event.violatedDirective} ${event.blockedURI}`);
         });
@@ -50,6 +51,7 @@ describe("Türkçe – Elmalılı", () => {
         hosts.add(url.hostname);
       });
       await page.goto(site.url);
+      await page.click("#translation-toggle");
       const choice = page.locator("#translation-elmalili");
       assert.equal(await choice.textContent(), "Türkçe – Elmalılı (orijinal)");
       const fit = await choice.evaluate((el) => ({

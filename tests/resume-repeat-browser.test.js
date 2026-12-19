@@ -94,6 +94,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       });
 
       await context.addInitScript(() => {
+        localStorage.setItem("quran-mitlesen.intro", "1");
         window.__plays = 0;
         const original = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function play(...args) {
@@ -156,7 +157,8 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       const pill = page.locator("#quran-stage .ayah.active .repeat-pill");
       await pill.waitFor({ state: "visible" });
       assert.equal(await page.locator("#quran-stage .repeat-pill:visible").count(), 1);
-      assert.equal((await pill.textContent()).trim(), "↻ 5×");
+      assert.equal((await pill.textContent()).trim(), "5×");
+      assert.equal(await pill.locator("svg").count(), 1);
       const before = audioRequests.length;
       await page.evaluate(() => { window.__plays = 0; });
       await pill.click();
@@ -193,6 +195,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
     const wav = silentWav(0.2);
     try {
       const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
+      await context.addInitScript(() => localStorage.setItem("quran-mitlesen.intro", "1"));
       await context.route("https://api.quran.com/**", (route) => {
         const match = /by_chapter\/(\d+)/.exec(route.request().url());
         const chapter = Number(match?.[1] || 1);
@@ -227,6 +230,73 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       }, null, { timeout: 15_000 });
       assert.match(await page.locator("#quran-heading").textContent(), /114/);
       assert.equal(await page.evaluate(() => localStorage.getItem("quran-mitlesen.resume")), "114:2");
+    } finally {
+      await browser.close();
+      await site.close();
+    }
+  });
+
+  it("erster Besuch: Auto, Schriftgröße, Anleitung; Symbole ohne fehlende Schriftzeichen", { timeout: 60_000 }, async () => {
+    const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
+    const browser = await chromium.launch({ executablePath: resolveChromePath(), headless: true, args: ["--no-sandbox"] });
+    try {
+      const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
+      await context.route("https://api.quran.com/**", (route) => route.abort());
+      const page = await context.newPage();
+      await page.goto(site.url);
+
+      // Anleitung erscheint beim ersten Besuch, erste Seite: Auto.
+      await page.waitForSelector("#intro", { state: "visible" });
+      assert.match(await page.locator("#intro-title").textContent(), /Willkommen bei QuranCar/);
+      await page.click("#intro-next");
+      assert.match(await page.locator("#intro-title").textContent(), /Welches Auto/);
+      const htmlSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+      const before = await htmlSize();
+      await page.getByRole("button", { name: "Tesla Model 3 / Model Y" }).click();
+      assert.match(await page.locator("#intro-title").textContent(), /Schriftgröße/);
+      await page.getByRole("button", { name: "Sehr groß" }).click();
+      assert.ok(Math.abs((await htmlSize()) - before * 1.3) < 0.5, "Schrift wird nicht größer");
+      await page.getByRole("button", { name: "Hell", exact: true }).click();
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
+      for (let i = 0; i < 8; i += 1) {
+        const label = (await page.locator("#intro-next").textContent()).trim();
+        await page.click("#intro-next");
+        if (label === "Los geht's") break;
+      }
+      await page.waitForSelector("#intro", { state: "hidden" });
+      const stored = await page.evaluate(() => ({
+        intro: localStorage.getItem("quran-mitlesen.intro"),
+        car: localStorage.getItem("quran-mitlesen.car"),
+        scale: localStorage.getItem("quran-mitlesen.scale"),
+        theme: localStorage.getItem("quran-mitlesen.theme"),
+      }));
+      assert.deepEqual(stored, { intro: "1", car: "tesla-3y", scale: "xl", theme: "light" });
+
+      // Übersetzung: ein Knopf öffnet das Menü, Auswahl schließt es.
+      assert.equal(await page.locator("#translation-menu").isHidden(), true);
+      await page.click("#translation-toggle");
+      await page.waitForSelector("#translation-menu", { state: "visible" });
+      await page.click("#translation-elmalili");
+      await page.waitForSelector("#translation-menu", { state: "hidden" });
+      assert.equal(await page.locator("#translation-toggle").textContent(), "Übersetzung: Türkçe");
+      await page.click("#translation-toggle");
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("#translation-menu", { state: "hidden" });
+
+      // Zweiter Besuch: keine Anleitung, Größe bleibt; „Hilfe“ öffnet sie wieder, Escape schließt.
+      await page.reload();
+      assert.equal(await page.locator("#intro").isHidden(), true);
+      assert.ok(Math.abs((await htmlSize()) - before * 1.3) < 0.5);
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
+      await page.click("#help");
+      await page.waitForSelector("#intro", { state: "visible" });
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("#intro", { state: "hidden" });
+
+      // ✕ und ↻ sind SVG, keine Schriftzeichen (fehlen im Tesla-Browser).
+      const text = await page.evaluate(() => document.body.innerText);
+      assert.ok(!/[✕↻]/.test(text), "Zeichen ✕ oder ↻ im Text");
+      assert.equal(await page.locator("#focus-close svg").count(), 1);
     } finally {
       await browser.close();
       await site.close();
