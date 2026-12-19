@@ -346,7 +346,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       headless: true,
       args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
     });
-    const wav = silentWav(1.5);
+    const wav = silentWav(3);
     const requests = [];
     try {
       const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
@@ -371,6 +371,13 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await page.waitForFunction(() => document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent === "2", null, { timeout: 10_000 });
       await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
       assert.equal(requests.filter((name) => name === "112_2.mp3").length, 1);
+      // Laufenden Vers antippen pausiert, nochmal antippen spielt weiter.
+      await page.locator("#quran-stage .ayah.active").click({ position: { x: 40, y: 40 } });
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Abspielen");
+      assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "2");
+      await page.locator("#quran-stage .ayah.active").click({ position: { x: 40, y: 40 } });
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "2");
       // Und Vers 3 ist schon wieder vorgeladen.
       const again = Date.now();
       while (!requests.includes("112_3.mp3") && Date.now() - again < 5000) await page.waitForTimeout(50);

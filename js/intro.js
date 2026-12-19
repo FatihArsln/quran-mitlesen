@@ -40,7 +40,7 @@ const STEPS = [
   },
   {
     title: "Vers antippen und wiederholen",
-    text: "Tippe auf einen Vers, um dorthin zu springen. Am aktuellen Vers steht rechts oben „5×“: Antippen wiederholt diesen Vers fünfmal.",
+    text: "Tippe auf einen Vers, um dorthin zu springen. Tippst du auf den Vers, der gerade läuft, pausiert er; nochmal tippen spielt weiter. Am aktuellen Vers steht rechts oben „5×“: Antippen wiederholt diesen Vers fünfmal.",
   },
   {
     title: "Vollbild",

@@ -211,7 +211,7 @@ function ayahButton(verse, index) {
       toggleRepeat(index);
       return;
     }
-    playAyah(index);
+    tapAyah(index);
   });
   const arabic = document.createElement("span");
   arabic.className = "ayah-arabic";
@@ -549,6 +549,28 @@ function recenterActive() {
   const stage = $("quran-stage");
   if (stage) stage.dataset.activeIndex = "";
   if (state.quran.verses.length) highlightQuran(true);
+}
+
+/** Vers antippen: anderer Vers springt dorthin; der laufende Vers pausiert, nochmal tippen spielt weiter. */
+function tapAyah(index) {
+  const verse = state.quran.verses[index];
+  const audio = state.quran.audio;
+  const isCurrent = verse && index === state.quran.index
+    && audio.src === new URL(verse.audioUrl, location.href).href;
+  if (isCurrent && playbackIsRunning()) {
+    audio.pause();
+    updateQuranTransport();
+    return;
+  }
+  if (isCurrent && audio.paused && !audio.ended && audio.currentTime > 0) {
+    const played = audio.play();
+    played?.catch?.(() => {
+      setStatus("Wiedergabe wurde blockiert. Bitte erneut auf Abspielen tippen.", "error");
+    });
+    updateQuranTransport();
+    return;
+  }
+  playAyah(index);
 }
 
 function playbackIsRunning() {
