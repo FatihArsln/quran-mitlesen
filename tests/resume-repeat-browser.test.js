@@ -338,4 +338,46 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await site.close();
     }
   });
+
+  it("lädt den nächsten Vers vor, während der aktuelle noch läuft", { timeout: 60_000 }, async () => {
+    const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
+    const browser = await chromium.launch({
+      executablePath: resolveChromePath(),
+      headless: true,
+      args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
+    });
+    const wav = silentWav(1.5);
+    const requests = [];
+    try {
+      const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
+      await context.addInitScript(() => localStorage.setItem("quran-mitlesen.intro", "1"));
+      await context.route("https://api.quran.com/**", (route) => {
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fakeChapter(112, 3)) });
+      });
+      await context.route("https://verses.quran.com/**", (route) => {
+        requests.push(route.request().url().split("/").pop());
+        route.fulfill({ status: 200, contentType: "audio/wav", body: wav });
+      });
+      const page = await context.newPage();
+      await page.goto(site.url);
+      await page.click("#surah-112");
+      // Vers 2 wird angefragt, während Vers 1 noch aktiv ist.
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      const start = Date.now();
+      while (!requests.includes("112_2.mp3") && Date.now() - start < 5000) await page.waitForTimeout(50);
+      assert.ok(requests.includes("112_2.mp3"), `nicht vorgeladen: ${requests.join(", ")}`);
+      assert.equal(await page.locator("#quran-stage .ayah.active .ayah-no").textContent(), "1");
+      // Danach läuft Vers 2 aus dem vorgeladenen Player, ohne zweite Anfrage.
+      await page.waitForFunction(() => document.querySelector("#quran-stage .ayah.active .ayah-no")?.textContent === "2", null, { timeout: 10_000 });
+      await page.waitForFunction(() => document.querySelector("#quran-play")?.textContent === "Pause");
+      assert.equal(requests.filter((name) => name === "112_2.mp3").length, 1);
+      // Und Vers 3 ist schon wieder vorgeladen.
+      const again = Date.now();
+      while (!requests.includes("112_3.mp3") && Date.now() - again < 5000) await page.waitForTimeout(50);
+      assert.ok(requests.includes("112_3.mp3"));
+    } finally {
+      await browser.close();
+      await site.close();
+    }
+  });
 });
