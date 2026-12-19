@@ -23,6 +23,8 @@ const state = {
     index: 0,
     generation: 0,
     audio: new Audio(),
+    // Zweiter Player: lädt den nächsten Vers vor, damit zwischen den Versen keine Pause entsteht.
+    spare: new Audio(),
     cache: new Map(),
     repeat: null,
   },
@@ -345,6 +347,7 @@ async function loadChapter({ keepIndex = false, startVerse = 0 } = {}) {
   const key = `${chapter}:${reciterId}`;
   setStatus("Sure wird geladen…", "busy");
   state.quran.audio.pause();
+  state.quran.spare.pause();
   try {
     let verses = state.quran.cache.get(key);
     if (!verses) {
@@ -478,8 +481,16 @@ function playAyah(index) {
     state.resume = null;
     showResume();
   }
-  const audio = state.quran.audio;
   const absolute = new URL(verse.audioUrl, location.href).href;
+  if (state.quran.audio.src !== absolute && state.quran.spare.src === absolute) {
+    // Vorgeladenen Vers übernehmen statt neu zu laden.
+    const previous = state.quran.audio;
+    previous.pause();
+    state.quran.audio = state.quran.spare;
+    state.quran.spare = previous;
+    state.quran.audio.currentTime = 0;
+  }
+  const audio = state.quran.audio;
   if (audio.src !== absolute) {
     audio.src = verse.audioUrl;
     audio.currentTime = 0;
@@ -494,6 +505,19 @@ function playAyah(index) {
     });
   }
   updateQuranTransport();
+  preloadNextAyah();
+}
+
+/** Nächsten Vers im zweiten Player schon laden (nur Streamen von der Quelle, nichts wird gespeichert). */
+function preloadNextAyah() {
+  const next = state.quran.verses[state.quran.index + 1];
+  if (!next || !isAllowedAudioUrl(next.audioUrl)) return;
+  const spare = state.quran.spare;
+  const absolute = new URL(next.audioUrl, location.href).href;
+  if (spare.src === absolute) return;
+  spare.pause();
+  spare.src = next.audioUrl;
+  spare.load();
 }
 
 function toggleQuranPlay() {
@@ -684,8 +708,15 @@ function bind() {
   $("quran-prev").addEventListener("click", () => stepAyah(-1));
   $("quran-next").addEventListener("click", () => stepAyah(1));
 
-  state.quran.audio.preload = "auto";
-  state.quran.audio.addEventListener("ended", () => {
+  for (const player of [state.quran.audio, state.quran.spare]) bindPlayer(player);
+}
+
+/** Ereignisse beider Player; zählt nur, was vom gerade aktiven Player kommt. */
+function bindPlayer(player) {
+  player.preload = "auto";
+  const active = () => player === state.quran.audio;
+  player.addEventListener("ended", () => {
+    if (!active()) return;
     const repeat = state.quran.repeat;
     if (repeat && repeat.index === state.quran.index && repeat.count < REPEAT_TIMES) {
       repeat.count += 1;
@@ -703,13 +734,17 @@ function bind() {
     if (next < state.quran.verses.length) playAyah(next);
     else playNextSurah();
   });
-  state.quran.audio.addEventListener("error", () => {
-    if (!state.quran.audio.src) return;
+  player.addEventListener("error", () => {
+    if (!active() || !player.src) return;
     setStatus("Die Rezitation konnte nicht abgespielt werden.", "error");
     updateQuranTransport();
   });
-  state.quran.audio.addEventListener("play", updateQuranTransport);
-  state.quran.audio.addEventListener("pause", updateQuranTransport);
+  player.addEventListener("play", () => {
+    if (active()) updateQuranTransport();
+  });
+  player.addEventListener("pause", () => {
+    if (active()) updateQuranTransport();
+  });
 }
 
 function init() {
