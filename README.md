@@ -14,7 +14,7 @@ Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften lieg
 
 **Versatz** (±0,5 s, bleibt im Browser gespeichert) verschiebt die Wortmarkierung. Ein positiver Versatz hebt das Wort früher hervor, wenn die Segmente hinter dem Ton liegen.
 
-**Vollbild** ist eine Ansicht in der Seite, weil der Tesla-Browser die Fullscreen-API oft nicht unterstützt. Es blendet alles außer Text und Übersetzung aus. Zusätzlich wird Vollbild im Browser angefragt, wenn das geht. Antippen auf die freie Fläche (nicht auf einen Vers) zeigt kurz **Vollbild beenden** und **Pause**; die Leiste verschwindet nach etwa drei Sekunden. Einen Vers antippen springt dorthin. Oben links steht im Vollbild immer ein **✕**, das das Vollbild schließt. Auf dem schmaleren Autobild (etwa 1150 Pixel) liegen die Bedienelemente in einer Zeile, die Surenliste klappt nach der Auswahl zu.
+**Vollbild** ist eine Ansicht in der Seite, weil der Tesla-Browser die Fullscreen-API oft nicht unterstützt. Es blendet alles außer Text und Übersetzung aus. Zusätzlich wird Vollbild im Browser angefragt, wenn das geht. Antippen auf die freie Fläche (nicht auf einen Vers) zeigt kurz **Vollbild beenden** und **Pause**; die Leiste verschwindet nach etwa drei Sekunden. Einen Vers antippen springt dorthin; den laufenden Vers antippen pausiert, nochmal antippen spielt weiter. Oben links steht im Vollbild immer ein **✕**, das das Vollbild schließt. Auf dem schmaleren Autobild (etwa 1150 Pixel) liegen die Bedienelemente in einer Zeile, die Surenliste klappt nach der Auswahl zu.
 
 ## Erster Besuch
 
