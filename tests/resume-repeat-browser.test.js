@@ -345,25 +345,41 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       assert.match(await page.locator("#translation-toggle").textContent(), /^Translation: /);
       assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Al-Fatihah");
       assert.equal(await page.locator("#feedback-link").textContent(), "Ideas & feedback");
+      const englishMail = decodeURIComponent(await page.locator("#feedback-link").getAttribute("href"));
+      assert.match(englishMail, /^mailto:info@klaryo\.de\?subject=Feedback on QuranCar&body=/);
+      assert.match(englishMail, /Hello,/);
+      assert.match(englishMail, /Car: Xpeng \(e\.g\. G6, G9, X9\)/);
+      assert.match(englishMail, /Screen: 1150 × 700/);
+      assert.equal(englishMail.includes("Auto:"), false);
       await page.click("#settings");
       await page.getByRole("button", { name: "Türkçe", exact: true }).click();
       assert.equal(await page.locator("#intro-title").textContent(), "Ayarlar");
+      const turkishMail = decodeURIComponent(await page.locator("#feedback-link").getAttribute("href"));
+      assert.match(turkishMail, /^mailto:info@klaryo\.de\?subject=QuranCar hakkında geri bildirim&body=/);
+      assert.match(turkishMail, /Merhaba,/);
+      assert.match(turkishMail, /Araba: Xpeng \(ör\. G6, G9, X9\)/);
+      assert.match(turkishMail, /Ekran: 1150 × 700/);
       await page.click("#intro-next");
       assert.match(await page.locator("#translation-toggle").textContent(), /^Meal: /);
       assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Fâtiha");
       await page.reload();
       assert.equal(await page.evaluate(() => document.documentElement.lang), "tr");
+      assert.match(decodeURIComponent(await page.locator("#feedback-link").getAttribute("href")), /subject=QuranCar hakkında geri bildirim/);
       await page.click("#settings");
       await page.getByRole("button", { name: "Deutsch", exact: true }).click();
       await page.click("#intro-next");
       assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Fâtiha · Die Eröffnung");
 
-      // Feedback: Link unten mit Adresse, Betreff und gewähltem Auto.
+      // Feedback: Link unten mit Adresse, Betreff und gewähltem Auto, in der Seitensprache.
       const href = await page.locator("#feedback-link").getAttribute("href");
       assert.match(href, /^mailto:info@klaryo\.de\?subject=Feedback%20zu%20QuranCar&body=/);
-      assert.match(decodeURIComponent(href), /Auto: Xpeng/);
+      const germanMail = decodeURIComponent(href);
+      assert.match(germanMail, /Hallo,/);
+      assert.match(germanMail, /Auto: Xpeng \(z\. B\. G6, G9, X9\)/);
+      assert.match(germanMail, /Bildschirm: 1150 × 700/);
       await page.click("#info");
       assert.equal(await page.locator("#intro .intro-feedback").count(), 1);
+      assert.match(decodeURIComponent(await page.locator("#intro .intro-feedback").getAttribute("href")), /subject=Feedback zu QuranCar/);
       await page.keyboard.press("Escape");
 
       // ✕ und ↻ sind SVG, keine Schriftzeichen (fehlen im Tesla-Browser).

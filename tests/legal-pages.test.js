@@ -104,7 +104,24 @@ describe("Rechtstexte", () => {
     assert.equal(text.includes("Art. 49"), false);
     assert.equal(text.includes("Diyanet"), false);
     assert.equal(text.includes("tesla-karaoke"), false);
-    assert.ok(text.includes("acht Einträge (sieben Einstellungen sowie die zuletzt gehörte Stelle)"));
+    assert.ok(text.includes("neun Einträge (acht Einstellungen sowie die zuletzt gehörte Stelle)"));
+    assert.equal(text.includes("acht Einträge"), false);
+    const keys = [...text.matchAll(/<code>(quran-mitlesen\.[a-z]+)<\/code>/g)].map((match) => match[1]);
+    assert.deepEqual(keys, [
+      "quran-mitlesen.offset",
+      "quran-mitlesen.reciter",
+      "quran-mitlesen.translation",
+      "quran-mitlesen.intro",
+      "quran-mitlesen.car",
+      "quran-mitlesen.scale",
+      "quran-mitlesen.lang",
+      "quran-mitlesen.theme",
+      "quran-mitlesen.resume",
+    ]);
+    assert.equal(keys.length, 9);
+    const readme = read("README.md");
+    assert.ok(readme.includes("Im Browser gespeichert bleiben neun Werte"));
+    assert.equal(readme.includes("der Versatz, der Rezitator, die Übersetzung und die zuletzt gespielte Stelle"), false);
   });
 
   it("nennt Übersetzungen, Rezitatoren und die OFL-Schriften", () => {

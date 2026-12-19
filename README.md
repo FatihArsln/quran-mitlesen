@@ -22,7 +22,7 @@ Beim ersten Öffnen erscheint eine kurze Einführung: zuerst die Sprache der Sei
 
 ## Feedback
 
-Unten steht **Ideen & Feedback**, außerdem ein Knopf in der Info (i) und auf der letzten Seite der Anleitung. Alle öffnen eine E-Mail an info@klaryo.de mit Betreff „Feedback zu QuranCar“; im Text stehen das gewählte Auto und die Bildschirmgröße (lassen sich vor dem Senden löschen). Kein Formular, kein Server.
+Unten steht **Ideen & Feedback**, außerdem ein Knopf in der Info (i) und auf der letzten Seite der Anleitung. Alle öffnen eine E-Mail an info@klaryo.de. Betreff und Text folgen der gewählten Seitensprache (Deutsch, English, Türkçe); im Text stehen das gewählte Auto und die Bildschirmgröße (lassen sich vor dem Senden löschen). Kein Formular, kein Server.
 
 ## Weiterhören und Wiederholen
 
@@ -36,7 +36,7 @@ Am aktuellen Vers steht rechts oben **↻ 5×**. Antippen wiederholt diesen Vers
 
 Alle 114 Suren mit arabischem, türkischem und deutschem Namen. Rezitator wählen. Audio und Wortzeiten kommen von der Quran.com API v4 (Versdateien mit Segmenten). Arabisch in Scheherazade New, von rechts nach links. Übersetzung: **Aus**, **Deutsch** (Bubenheim & Elyas) oder **Türkçe – Elmalılı (orijinal)**. Der türkische Meal liegt im Repository (`data/tr-elmalili/`) und wird von derselben Seite geladen.
 
-Unten, und im Vollbild ausgeblendet: [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Im Browser gespeichert bleiben der Versatz, der Rezitator, die Übersetzung und die zuletzt gespielte Stelle.
+Unten, und im Vollbild ausgeblendet: [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Im Browser gespeichert bleiben neun Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung und die zuletzt gespielte Stelle.
 
 ## Entwicklung
 
