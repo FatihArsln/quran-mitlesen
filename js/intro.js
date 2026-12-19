@@ -1,6 +1,6 @@
 /**
  * Erster Besuch: Auto wählen, Schriftgröße einstellen, kurze Anleitung.
- * Über „Hilfe“ jederzeit wieder aufrufbar.
+ * Über „i“ (Erklärung) und das Zahnrad (Einstellungen) jederzeit wieder aufrufbar.
  */
 
 export const CARS = [
@@ -48,7 +48,7 @@ const STEPS = [
   },
   {
     title: "Weiterhören",
-    text: "Die Seite merkt sich, wo du aufgehört hast. Beim nächsten Mal steht oben „Weiterhören“, ein Tipp genügt.",
+    text: "Die Seite merkt sich, wo du aufgehört hast. Beim nächsten Mal steht oben „Weiterhören“, ein Tipp genügt. Oben findest du außerdem das i für diese Erklärung und das Zahnrad für Auto, Schriftgröße und Hell/Dunkel.",
   },
   {
     title: "Übersetzung und Rezitator",
@@ -86,6 +86,10 @@ export function applyScale(id) {
 }
 
 /**
+ * Drei Arten:
+ *  - "first": erster Besuch – Willkommen, Auto, Schriftgröße/Farben, Anleitung
+ *  - "info": Info-Knopf (i) – Willkommen und Anleitung
+ *  - "settings": Zahnrad – Auto, Schriftgröße, Hell/Dunkel auf einer Seite
  * @param {{ read: (name: string) => string | null, write: (name: string, value: string) => void }} store
  */
 export function setupIntro(store) {
@@ -95,16 +99,19 @@ export function setupIntro(store) {
   const next = document.getElementById("intro-next");
   const skip = document.getElementById("intro-skip");
   const count = document.getElementById("intro-count");
+  let pages = [];
   let page = 0;
+  let mode = "first";
   let lastFocus = null;
   let car = carById(store.read("car"))?.id || null;
   let scale = scaleById(store.read("scale")).id;
   let theme = themeById(store.read("theme")).id;
-  // Seiten: 0 = Willkommen, 1 = Auto, 2 = Schriftgröße und Hell/Dunkel, danach die Anleitung.
-  const PAGE_CAR = 1;
-  const PAGE_LOOK = 2;
-  const FIRST_STEP = 3;
-  const total = FIRST_STEP + STEPS.length;
+  let settingsTab = "car";
+  const SETTINGS_TABS = [
+    { id: "car", label: "Auto" },
+    { id: "look", label: "Darstellung" },
+    { id: "size", label: "Schriftgröße" },
+  ];
 
   applyScale(scale);
   applyTheme(theme);
@@ -119,9 +126,9 @@ export function setupIntro(store) {
     return button;
   }
 
-  function heading(text) {
-    const h = document.createElement("h2");
-    h.id = "intro-title";
+  function heading(text, level = "h2") {
+    const h = document.createElement(level);
+    if (level === "h2") h.id = "intro-title";
     h.textContent = text;
     return h;
   }
@@ -132,81 +139,148 @@ export function setupIntro(store) {
     return p;
   }
 
-  function render() {
-    body.replaceChildren();
-    if (page === 0) {
+  function group(className = "intro-choices") {
+    const div = document.createElement("div");
+    div.className = className;
+    return div;
+  }
+
+  function carChoices(onPicked) {
+    const list = group();
+    for (const option of CARS) {
+      list.append(choiceButton(option.label, car === option.id, () => {
+        car = option.id;
+        store.write("car", car);
+        if (!store.read("scale")) {
+          scale = defaultScaleForCar(car);
+          applyScale(scale);
+        }
+        onPicked();
+      }));
+    }
+    return list;
+  }
+
+  function lookChoices() {
+    const sizes = group("intro-choices intro-scales");
+    for (const option of SCALES) {
+      sizes.append(choiceButton(option.label, scale === option.id, () => {
+        scale = option.id;
+        store.write("scale", scale);
+        applyScale(scale);
+        render();
+      }));
+    }
+    const themes = group("intro-choices intro-scales");
+    for (const option of THEMES) {
+      themes.append(choiceButton(option.label, theme === option.id, () => {
+        theme = option.id;
+        store.write("theme", theme);
+        applyTheme(theme);
+        render();
+      }));
+    }
+    const sample = document.createElement("p");
+    sample.className = "intro-sample";
+    sample.lang = "ar";
+    sample.dir = "rtl";
+    sample.textContent = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+    return { sizes, themes, sample };
+  }
+
+  const PAGE = {
+    welcome: () => {
       body.append(
         heading("Willkommen bei QuranCar"),
         paragraph("QuranCar spielt dir den Quran im Auto vor, und du liest groß auf dem Bildschirm mit: Vers für Vers, Wort für Wort markiert, auf Wunsch mit deutscher oder türkischer Übersetzung."),
         paragraph("Die Seite ist kostenlos, ohne Werbung und ohne Anmeldung. Sie ist für den Browser im Auto gemacht, zum Beispiel im Tesla, und funktioniert auch auf Handy oder Tablet."),
-        paragraph("In den nächsten Schritten wählst du dein Auto und die Schriftgröße, dann zeigen wir dir kurz, wie alles funktioniert."),
+        paragraph(mode === "first"
+          ? "In den nächsten Schritten wählst du dein Auto und die Schriftgröße, dann zeigen wir dir kurz, wie alles funktioniert."
+          : "Auf den nächsten Seiten siehst du kurz, wie alles funktioniert. Auto, Schriftgröße und Hell/Dunkel änderst du über das Zahnrad oben."),
       );
-    } else if (page === PAGE_CAR) {
+    },
+    car: () => {
       body.append(heading("Welches Auto fährst du?"), paragraph("Damit die Seite auf deinem Bildschirm gut lesbar ist."));
-      const list = document.createElement("div");
-      list.className = "intro-choices";
-      for (const option of CARS) {
-        list.append(choiceButton(option.label, car === option.id, () => {
-          car = option.id;
-          store.write("car", car);
-          if (!store.read("scale")) {
-            scale = defaultScaleForCar(car);
-            applyScale(scale);
-          }
-          page = PAGE_LOOK;
-          render();
-        }));
-      }
-      body.append(list);
-    } else if (page === PAGE_LOOK) {
+      body.append(carChoices(() => {
+        page += 1;
+        render();
+      }));
+    },
+    look: () => {
       body.append(
         heading("Schriftgröße und Farben"),
         paragraph("Wähle die Größe, die du im Auto gut lesen kannst, und ob die Seite dunkel oder hell sein soll. Die Seite ändert sich sofort mit."),
       );
-      const list = document.createElement("div");
-      list.className = "intro-choices intro-scales";
-      for (const option of SCALES) {
-        list.append(choiceButton(option.label, scale === option.id, () => {
-          scale = option.id;
-          store.write("scale", scale);
-          applyScale(scale);
+      const { sizes, themes, sample } = lookChoices();
+      body.append(sizes, themes, sample);
+    },
+    settings: () => {
+      body.append(heading("Einstellungen"));
+      const layout = group("settings-layout");
+      const nav = document.createElement("nav");
+      nav.className = "settings-nav";
+      nav.setAttribute("aria-label", "Kategorien");
+      for (const tab of SETTINGS_TABS) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.id = `settings-tab-${tab.id}`;
+        button.textContent = tab.label;
+        if (settingsTab === tab.id) button.setAttribute("aria-current", "true");
+        button.addEventListener("click", () => {
+          settingsTab = tab.id;
           render();
-        }));
+          document.getElementById(`settings-tab-${tab.id}`)?.focus();
+        });
+        nav.append(button);
       }
-      const themes = document.createElement("div");
-      themes.className = "intro-choices intro-scales";
-      for (const option of THEMES) {
-        themes.append(choiceButton(option.label, theme === option.id, () => {
-          theme = option.id;
-          store.write("theme", theme);
-          applyTheme(theme);
-          render();
-        }));
+      const panel = document.createElement("section");
+      panel.className = "settings-panel";
+      const { sizes, themes, sample } = lookChoices();
+      if (settingsTab === "car") {
+        panel.append(heading("Auto", "h3"), paragraph("Damit die Seite auf deinem Bildschirm gut lesbar ist."), carChoices(render));
+      } else if (settingsTab === "look") {
+        panel.append(heading("Darstellung", "h3"), paragraph("Dunkel ist nachts angenehmer, hell bei Sonne besser lesbar."), themes);
+      } else {
+        panel.append(heading("Schriftgröße", "h3"), paragraph("Die Seite ändert sich sofort mit."), sizes, sample);
       }
-      const sample = document.createElement("p");
-      sample.className = "intro-sample";
-      sample.lang = "ar";
-      sample.dir = "rtl";
-      sample.textContent = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
-      body.append(list, themes, sample);
-    } else {
-      const step = STEPS[page - FIRST_STEP];
-      body.append(heading(step.title), paragraph(step.text));
-    }
-    count.textContent = `${page + 1} / ${total}`;
-    back.hidden = page === 0;
-    next.hidden = page === PAGE_CAR;
-    next.textContent = page === 0 ? "Los" : "Weiter";
-    if (page === total - 1) next.textContent = "Los geht's";
-    skip.hidden = page === total - 1;
-    const focusTarget = body.querySelector("[aria-pressed='true']") || body.querySelector("button") || next;
-    if (!next.hidden && page !== PAGE_LOOK) next.focus();
-    else focusTarget?.focus();
+      layout.append(nav, panel);
+      body.append(layout);
+    },
+  };
+
+  function pagesFor(kind) {
+    const steps = STEPS.map((step) => () => body.append(heading(step.title), paragraph(step.text)));
+    if (kind === "settings") return [PAGE.settings];
+    if (kind === "info") return [PAGE.welcome, ...steps];
+    return [PAGE.welcome, PAGE.car, PAGE.look, ...steps];
   }
 
-  function open(startPage = 0) {
+  function render() {
+    body.replaceChildren();
+    pages[page]();
+    const total = pages.length;
+    const last = page === total - 1;
+    const isCarPage = pages[page] === PAGE.car;
+    count.textContent = total > 1 ? `${page + 1} / ${total}` : "";
+    back.hidden = page === 0;
+    next.hidden = isCarPage;
+    if (mode === "settings") next.textContent = "Fertig";
+    else if (page === 0) next.textContent = "Los";
+    else next.textContent = last ? "Los geht's" : "Weiter";
+    skip.hidden = last;
+    const choice = body.querySelector("[aria-pressed='true']") || body.querySelector("button");
+    if (mode === "settings") (body.querySelector("[aria-current='true']") || next).focus();
+    else if (isCarPage || pages[page] === PAGE.look) (choice || next).focus();
+    else next.focus();
+  }
+
+  function open(kind) {
     lastFocus = document.activeElement;
-    page = startPage;
+    mode = kind;
+    pages = pagesFor(kind);
+    page = 0;
+    settingsTab = "car";
+    dialog.dataset.mode = kind;
     dialog.hidden = false;
     document.body.classList.add("has-intro");
     render();
@@ -226,7 +300,7 @@ export function setupIntro(store) {
     render();
   });
   next.addEventListener("click", () => {
-    if (page >= total - 1) close();
+    if (page >= pages.length - 1) close();
     else {
       page += 1;
       render();
@@ -241,20 +315,21 @@ export function setupIntro(store) {
     }
     if (event.key !== "Tab") return;
     // Fokus im Dialog halten.
-    const focusable = [...dialog.querySelectorAll("button:not([hidden])")].filter((el) => !el.closest("[hidden]"));
+    const focusable = [...dialog.querySelectorAll("button")].filter((el) => !el.closest("[hidden]") && !el.hidden);
     if (!focusable.length) return;
     const first = focusable[0];
-    const last = focusable[focusable.length - 1];
+    const lastEl = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
+      lastEl.focus();
+    } else if (!event.shiftKey && document.activeElement === lastEl) {
       event.preventDefault();
       first.focus();
     }
   });
-  document.getElementById("help").addEventListener("click", () => open(0));
+  document.getElementById("info").addEventListener("click", () => open("info"));
+  document.getElementById("settings").addEventListener("click", () => open("settings"));
 
-  if (store.read("intro") !== "1") open(0);
+  if (store.read("intro") !== "1") open("first");
   return { open, close };
 }
