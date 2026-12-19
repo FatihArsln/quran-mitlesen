@@ -30,13 +30,13 @@ Eine Sure antippen lädt sie und spielt sofort ab. Nach dem letzten Vers geht es
 
 Die Seite merkt sich die zuletzt gespielte Stelle (Sure und Vers) im Browser. Beim nächsten Öffnen steht oben **Weiterhören · Sure Vers**; ein Tipp lädt die Sure und spielt ab dieser Stelle.
 
-Am aktuellen Vers steht rechts oben **↻ 5×**. Antippen wiederholt diesen Vers fünfmal (Anzeige zählt mit, z. B. „↻ 2/5“), danach geht es mit dem nächsten Vers weiter. Nochmal antippen oder einen anderen Vers wählen beendet das Wiederholen.
+Am aktuellen Vers steht rechts oben **↻ 5×**. Antippen wiederholt diesen Vers fünfmal (Anzahl 2–10 im Zahnrad unter „Wiederholen“) (Anzeige zählt mit, z. B. „↻ 2/5“), danach geht es mit dem nächsten Vers weiter. Nochmal antippen oder einen anderen Vers wählen beendet das Wiederholen.
 
 ## Mitlesen
 
 Alle 114 Suren mit arabischem, türkischem und deutschem Namen. Rezitator wählen. Audio und Wortzeiten kommen von der Quran.com API v4 (Versdateien mit Segmenten). Arabisch in Scheherazade New, von rechts nach links. Übersetzung: **Aus**, **Deutsch** (Bubenheim & Elyas) oder **Türkçe – Elmalılı (orijinal)**. Der türkische Meal liegt im Repository (`data/tr-elmalili/`) und wird von derselben Seite geladen.
 
-Unten, und im Vollbild ausgeblendet: [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Im Browser gespeichert bleiben neun Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung und die zuletzt gespielte Stelle.
+Unten, und im Vollbild ausgeblendet: [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Im Browser gespeichert bleiben zehn Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung, Wiederholungszahl und die zuletzt gespielte Stelle.
 
 ## Entwicklung
 
