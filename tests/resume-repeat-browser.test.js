@@ -288,10 +288,35 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       assert.equal(await page.locator("#intro").isHidden(), true);
       assert.ok(Math.abs((await htmlSize()) - before * 1.3) < 0.5);
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
-      await page.click("#help");
+      // i: Willkommen und Anleitung, ohne Auto-Auswahl.
+      await page.click("#info");
       await page.waitForSelector("#intro", { state: "visible" });
+      assert.match(await page.locator("#intro-title").textContent(), /Willkommen bei QuranCar/);
+      await page.click("#intro-next");
+      assert.match(await page.locator("#intro-title").textContent(), /Sure antippen/);
       await page.keyboard.press("Escape");
       await page.waitForSelector("#intro", { state: "hidden" });
+
+      // Zahnrad: Auto, Schriftgröße, Hell/Dunkel auf einer Seite.
+      await page.click("#settings");
+      await page.waitForSelector("#intro", { state: "visible" });
+      assert.match(await page.locator("#intro-title").textContent(), /Einstellungen/);
+      await page.getByRole("button", { name: "Xpeng (z. B. G6, G9, X9)" }).click();
+      await page.click("#settings-tab-look");
+      await page.getByRole("button", { name: "Dunkel", exact: true }).click();
+      await page.click("#settings-tab-size");
+      await page.getByRole("button", { name: "Normal", exact: true }).click();
+      assert.equal(await page.locator("#settings-tab-size").getAttribute("aria-current"), "true");
+      assert.equal(await page.locator("#intro-next").textContent(), "Fertig");
+      await page.click("#intro-next");
+      await page.waitForSelector("#intro", { state: "hidden" });
+      assert.deepEqual(await page.evaluate(() => [
+        localStorage.getItem("quran-mitlesen.car"),
+        localStorage.getItem("quran-mitlesen.theme"),
+        localStorage.getItem("quran-mitlesen.scale"),
+        document.documentElement.dataset.theme,
+      ]), ["xpeng", "dark", "m", "dark"]);
+      assert.equal(await page.locator("#help").count(), 0);
 
       // ✕ und ↻ sind SVG, keine Schriftzeichen (fehlen im Tesla-Browser).
       const text = await page.evaluate(() => document.body.innerText);
