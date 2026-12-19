@@ -80,7 +80,7 @@ describe("Vollbild und Netz", () => {
         localStorage.setItem("tesla-karaoke.offset", "1.5");
       });
       await page.goto(site.url);
-      assert.equal(await page.title(), "Quran Mitlesen");
+      assert.equal(await page.title(), "QuranCar");
       const icon = await page.request.get(new URL("favicon.ico", site.url).href);
       assert.equal(icon.status(), 200);
       assert.match(icon.headers()["content-type"] || "", /icon/);

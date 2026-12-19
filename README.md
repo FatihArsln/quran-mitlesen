@@ -1,8 +1,8 @@
-# Quran Mitlesen
+# QuranCar
 
 Statische Seite für den Browser im Tesla (großes Querformat, Touch, Chromium). Eine Sure wird mitgelesen: der aktuelle Vers steht in der Mitte, das aktuelle Wort wird markiert.
 
-**Adresse:** https://fatiharsln.github.io/quran-mitlesen/
+**Adresse:** https://qurancar.de (vorher https://fatiharsln.github.io/quran-mitlesen/)
 
 Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften liegen im Repository (SIL Open Font License, `fonts/OFL-Manrope.txt` und `fonts/OFL-ScheherazadeNew.txt`). Die Seite spricht nur mit Quran.com: Texte und Wortzeiten über `api.quran.com`, Audio je nach Rezitator über `verses.quran.com` oder `mirrors.quranicaudio.com`. Audiodateien von anderen Hosts werden nicht abgespielt. Eine Content-Security-Policy steht als Meta-Tag in jeder HTML-Seite.
 
