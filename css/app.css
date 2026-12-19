@@ -80,6 +80,10 @@
   --muted: #a39c90;
   --gold: #f0c14a;
   --gold-dim: rgba(240, 193, 74, 0.16);
+  --accent-text: #f0c14a;
+  --focus: #f0c14a;
+  --overlay: rgba(10, 10, 14, 0.62);
+  --overlay-text: #fffdf8;
   --danger: #ffb4a8;
   --note: #d7c7a2;
   --sans: "Manrope", "Segoe UI", "Helvetica Neue", sans-serif;
@@ -98,7 +102,7 @@ html, body {
     var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   font-weight: 500;
 }
 
@@ -151,7 +155,7 @@ button[aria-pressed="true"] {
 }
 
 button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -187,7 +191,7 @@ input { flex: 1; min-width: 0; }
   margin: 0;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: var(--gold);
+  color: var(--accent-text);
   font-size: 1rem;
 }
 
@@ -222,7 +226,7 @@ input { flex: 1; min-width: 0; }
 .status:not(.is-empty) { padding: 8px 0 4px; }
 .status.is-error { color: var(--danger); }
 .status.is-note { color: var(--note); }
-.status.is-busy { color: var(--gold); }
+.status.is-busy { color: var(--accent-text); }
 
 main {
   flex: 1;
@@ -253,7 +257,7 @@ main {
   scroll-behavior: smooth;
   mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
   scrollbar-width: thin;
-  scrollbar-color: #3a3428 transparent;
+  scrollbar-color: var(--scrollbar, #3a3428) transparent;
 }
 
 .stage-pad { height: 34vh; }
@@ -303,7 +307,7 @@ main {
   grid-row: 1 / span 2;
   align-self: center;
   font-weight: 800;
-  color: var(--gold);
+  color: var(--accent-text);
   font-size: 1.3rem;
 }
 
@@ -420,13 +424,13 @@ main {
   font-weight: 400;
   direction: rtl;
   text-align: center;
-  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-size: clamp(2rem, calc(3vw * var(--text-scale, 1)), 2.8rem);
   line-height: 2.05;
   width: 100%;
 }
 
 .ayah.active .ayah-arabic {
-  font-size: clamp(3rem, 4.6vw, 4.6rem);
+  font-size: clamp(3rem, calc(4.6vw * var(--text-scale, 1)), 4.6rem);
 }
 
 .word {
@@ -437,7 +441,7 @@ main {
 }
 
 .word.is-current {
-  color: var(--gold);
+  color: var(--accent-text);
   background: rgba(240, 193, 74, 0.18);
 }
 
@@ -446,7 +450,7 @@ main {
   margin-inline-start: 0.4em;
   font-family: var(--sans);
   font-size: 0.42em;
-  color: var(--gold);
+  color: var(--accent-text);
   vertical-align: super;
 }
 
@@ -463,7 +467,7 @@ main {
 
 .ayah.active .ayah-tr {
   color: var(--text);
-  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+  font-size: clamp(1.2rem, calc(1.8vw * var(--text-scale, 1)), 1.55rem);
 }
 
 .ayah-block {
@@ -480,12 +484,12 @@ main {
 
 .ayah-block.has-active .ayah-tr {
   color: var(--text);
-  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+  font-size: clamp(1.2rem, calc(1.8vw * var(--text-scale, 1)), 1.55rem);
 }
 
 @media (max-width: 1280px) {
   :root { --hit: 52px; }
-  html { font-size: 16px; }
+  html { font-size: calc(16px * var(--text-scale, 1)); }
 
   .topbar { padding: 6px 10px 4px; gap: 8px; }
   .brand { display: none; }
@@ -554,7 +558,7 @@ body.legal {
   margin: 0.6em 0 1em;
 }
 
-.legal-doc a { color: var(--gold); }
+.legal-doc a { color: var(--accent-text); }
 
 .legal-doc code {
   font-family: var(--sans);
@@ -575,7 +579,7 @@ body.legal {
 }
 
 .legal-links a[aria-current="page"] {
-  color: var(--gold);
+  color: var(--accent-text);
   font-weight: 800;
 }
 
@@ -606,13 +610,13 @@ body.is-focus .stage {
 body.is-focus .stage-pad { height: 36vh; }
 
 body.is-focus .ayah.active .ayah-arabic {
-  font-size: clamp(2.8rem, 6.6vw, 6rem);
+  font-size: clamp(2.8rem, calc(6.6vw * var(--text-scale, 1)), 6rem);
   line-height: 1.85;
 }
 
 body.is-focus .ayah.active .ayah-tr,
 body.is-focus .ayah-block.has-active .ayah-tr {
-  font-size: clamp(1.25rem, 2.8vw, 2.15rem);
+  font-size: clamp(1.25rem, calc(2.8vw * var(--text-scale, 1)), 2.15rem);
 }
 
 .focus-chrome {
@@ -625,7 +629,7 @@ body.is-focus .ayah-block.has-active .ayah-tr {
   gap: 8px;
   padding: 8px;
   border-radius: 16px;
-  background: rgba(10, 10, 14, 0.62);
+  background: var(--overlay);
   border: 1px solid rgba(255, 244, 220, 0.16);
   backdrop-filter: blur(10px);
 }
@@ -635,7 +639,7 @@ body.is-focus .ayah-block.has-active .ayah-tr {
 .focus-chrome button {
   min-height: 52px;
   background: rgba(255, 255, 255, 0.12);
-  color: #fffdf8;
+  color: var(--overlay-text);
 }
 
 /* Weiterhören */
@@ -659,9 +663,9 @@ body.is-focus .focus-close {
   border-radius: 50%;
   font-size: 1.8rem;
   line-height: 1;
-  background: rgba(10, 10, 14, 0.62);
+  background: var(--overlay);
   border: 1px solid rgba(255, 244, 220, 0.2);
-  color: #fffdf8;
+  color: var(--overlay-text);
   backdrop-filter: blur(10px);
 }
 
@@ -678,8 +682,8 @@ body.is-focus .focus-close {
   padding: 14px 18px;
   border-radius: 999px;
   border: 1px solid rgba(240, 193, 74, 0.45);
-  background: rgba(10, 10, 14, 0.55);
-  color: var(--gold);
+  background: var(--overlay);
+  color: var(--accent-text);
   font-family: var(--sans);
   font-size: 1.2rem;
   font-weight: 800;
@@ -693,3 +697,117 @@ body.is-focus .focus-close {
   background: var(--gold);
   color: #14110a;
 }
+
+/* Symbole als SVG: ✕ und ↻ fehlen in der Schrift des Tesla-Browsers (dort nur Rechteck). */
+.icon { width: 1em; height: 1em; display: block; flex: none; }
+body.is-focus .focus-close .icon { width: 30px; height: 30px; }
+.repeat-pill { gap: 8px; align-items: center; }
+.ayah.active .repeat-pill { display: inline-flex; }
+.repeat-pill .icon { width: 1.1em; height: 1.1em; }
+
+/* Erster Besuch: Auto, Schriftgröße, Anleitung */
+.intro[hidden] { display: none !important; }
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 6, 9, 0.82);
+}
+.intro-card {
+  width: min(760px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 28px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(240, 193, 74, 0.3);
+  background: var(--bg-elev);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.intro-body h2 {
+  margin: 0 0 10px;
+  color: var(--accent-text);
+  font-size: 1.6rem;
+}
+.intro-body p { margin: 0; font-size: 1.15rem; line-height: 1.5; }
+.intro-body p + p { margin-top: 12px; }
+.intro-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.intro-scales { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.intro-choice { min-height: var(--hit); font-size: 1.1rem; }
+.intro-choice[aria-pressed="true"] {
+  background: var(--gold);
+  color: #14110a;
+  border-color: var(--accent-text);
+}
+.intro-sample {
+  margin-top: 18px !important;
+  font-family: var(--arabic);
+  font-size: 2.6rem !important;
+  text-align: center;
+}
+.intro-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.intro-count { margin-left: auto; color: var(--muted); font-size: 0.95rem; }
+.intro-nav [hidden] { display: none !important; }
+
+/* Übersetzung als Menü statt drei Knöpfen nebeneinander */
+.menu-toggle { white-space: nowrap; flex: none; }
+.menu-toggle[aria-expanded="true"] { border-color: var(--gold); }
+.menu-panel[hidden] { display: none !important; }
+.menu-panel {
+  position: fixed;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 300px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(240, 193, 74, 0.35);
+  background: var(--bg-elev-2);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.menu-title { margin: 0 4px 4px; color: var(--muted); font-size: 0.9rem; }
+.menu-panel button { text-align: left; }
+.menu-panel button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #14110a;
+  border-color: var(--gold);
+}
+
+/* Heller Modus */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f1e7;
+  --bg-elev: #ffffff;
+  --bg-elev-2: #efe7d6;
+  --line: rgba(60, 45, 15, 0.16);
+  --text: #1d1a14;
+  --muted: #5f5747;
+  --gold-dim: rgba(176, 128, 10, 0.16);
+  --accent-text: #7a5600;
+  --focus: #7a5600;
+  --danger: #a3261a;
+  --note: #6b5418;
+  --overlay: rgba(255, 255, 255, 0.85);
+  --overlay-text: #1d1a14;
+  --scrollbar: #cdbf9f;
+}
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background: radial-gradient(1200px 500px at 50% -10%, rgba(240, 193, 74, 0.18), transparent 60%), var(--bg);
+}
+html[data-theme="light"] .intro { background: rgba(40, 32, 18, 0.55); }
+html[data-theme="light"] .menu-panel { box-shadow: 0 18px 50px rgba(60, 45, 15, 0.25); }

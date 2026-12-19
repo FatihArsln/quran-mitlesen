@@ -16,6 +16,10 @@ Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften lieg
 
 **Vollbild** ist eine Ansicht in der Seite, weil der Tesla-Browser die Fullscreen-API oft nicht unterstützt. Es blendet alles außer Text und Übersetzung aus. Zusätzlich wird Vollbild im Browser angefragt, wenn das geht. Antippen auf die freie Fläche (nicht auf einen Vers) zeigt kurz **Vollbild beenden** und **Pause**; die Leiste verschwindet nach etwa drei Sekunden. Einen Vers antippen springt dorthin. Oben links steht im Vollbild immer ein **✕**, das das Vollbild schließt. Auf dem schmaleren Tesla-Bild (etwa 1150 Pixel) liegen die Bedienelemente in einer Zeile, die Surenliste klappt nach der Auswahl zu.
 
+## Erster Besuch
+
+Beim ersten Öffnen erscheint eine kurze Einführung: was QuranCar ist, Auswahl des Autos, Schriftgröße (Klein bis Sehr groß) und Hell/Dunkel, danach fünf Schritte zur Bedienung. Über **Hilfe** oben lässt sie sich jederzeit wieder öffnen. Die Übersetzung wählt man über den Knopf **Übersetzung** (kleines Menü). Die Symbole ✕ und ↻ sind SVG-Grafiken, weil diese Zeichen in der Schrift des Tesla-Browsers fehlen und dort nur als Rechteck erscheinen.
+
 ## Weiterhören und Wiederholen
 
 Eine Sure antippen lädt sie und spielt sofort ab. Nach dem letzten Vers geht es automatisch mit der nächsten Sure weiter (nach Sure 114 ist Schluss). Auf dem Tesla-Bildschirm füllt die offene Surenliste den ganzen Bildschirm; die Leiste mit Rezitator und Abspielen bleibt darunter.

@@ -23,6 +23,7 @@
         <strong id="offset-value">0,0 s</strong>
         <button type="button" id="offset-plus" aria-describedby="offset-help">+0,5 s</button>
       </div>
+      <button type="button" id="help" aria-haspopup="dialog">Hilfe</button>
       <button type="button" id="fullscreen">Vollbild</button>
     </header>
 
@@ -42,11 +43,7 @@
               <h1 id="quran-heading" class="quran-heading">Sure wählen</h1>
               <label class="sr" for="reciter">Rezitator</label>
               <select id="reciter" aria-label="Rezitator"></select>
-              <div class="segment" role="group" aria-label="Übersetzung">
-                <button type="button" id="translation-off" aria-pressed="true">Aus</button>
-                <button type="button" id="translation-de" aria-pressed="false" aria-label="Deutsch">DE</button>
-                <button type="button" id="translation-elmalili" aria-pressed="false">Türkçe – Elmalılı (orijinal)</button>
-              </div>
+              <button type="button" id="translation-toggle" class="menu-toggle" aria-expanded="false" aria-controls="translation-menu">Übersetzung: Aus</button>
               <div class="transport compact">
                 <button type="button" id="quran-prev" disabled aria-label="Vorheriger Vers">‹</button>
                 <button type="button" id="quran-play" class="primary" disabled>Abspielen</button>
@@ -59,11 +56,32 @@
       </section>
     </main>
 
-    <button type="button" id="focus-close" class="focus-close" aria-label="Vollbild schließen">✕</button>
+    <button type="button" id="focus-close" class="focus-close" aria-label="Vollbild schließen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 
     <div id="focus-chrome" class="focus-chrome" hidden>
       <button type="button" id="focus-exit">Vollbild beenden</button>
       <button type="button" id="focus-pause">Pause</button>
+    </div>
+
+    <div id="translation-menu" class="menu-panel" role="group" aria-label="Übersetzung wählen" hidden>
+      <p class="menu-title">Übersetzung</p>
+      <button type="button" id="translation-off" aria-pressed="true">Aus</button>
+      <button type="button" id="translation-de" aria-pressed="false">Deutsch</button>
+      <button type="button" id="translation-elmalili" aria-pressed="false">Türkçe – Elmalılı (orijinal)</button>
+    </div>
+
+    <template id="icon-repeat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
+
+    <div id="intro" class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" hidden>
+      <div class="intro-card">
+        <div id="intro-body" class="intro-body"></div>
+        <div class="intro-nav">
+          <button type="button" id="intro-skip">Überspringen</button>
+          <span id="intro-count" class="intro-count" aria-live="polite"></span>
+          <button type="button" id="intro-back">Zurück</button>
+          <button type="button" id="intro-next" class="primary">Weiter</button>
+        </div>
+      </div>
     </div>
 
     <footer class="site-footer">

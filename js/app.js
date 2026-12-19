@@ -5,6 +5,7 @@ import { indexElmalili, loadElmaliliSurah } from "./elmalili.js";
 import { LEGACY_PREFIX, STORE_PREFIX, migratePreferences, translationChoice } from "./preferences.js";
 import { SURAHS } from "./surahs.js";
 import { DEFAULT_RECITER_ID, RECITERS } from "./reciters.js";
+import { setupIntro } from "./intro.js";
 
 const OFFSET_LIMIT = 15;
 const REPEAT_TIMES = 5;
@@ -43,6 +44,12 @@ function writeStore(name, value) {
   } catch {
     /* Privater Modus */
   }
+}
+
+/** Wiederholen-Symbol als SVG aus index.html: Das Zeichen ↻ fehlt in der Schrift des Tesla-Browsers. */
+function repeatIcon() {
+  const template = $("icon-repeat");
+  return template ? template.content.firstElementChild.cloneNode(true) : document.createTextNode("");
 }
 
 function formatOffset(seconds) {
@@ -141,12 +148,36 @@ function fillReciters() {
   select.value = String(state.quran.reciterId);
 }
 
+const TRANSLATION_LABELS = { off: "Aus", de: "Deutsch", elmalili: "Türkçe" };
+
 function updateTranslationButtons() {
   for (const value of ["off", "de", "elmalili"]) {
     const button = $(`translation-${value}`);
     const on = state.quran.translation === value;
     button.setAttribute("aria-pressed", on ? "true" : "false");
   }
+  $("translation-toggle").textContent = `Übersetzung: ${TRANSLATION_LABELS[state.quran.translation] || "Aus"}`;
+}
+
+/** Auswahl der Übersetzung als kleines Menü über dem Knopf. */
+function setTranslationMenuOpen(open) {
+  const menu = $("translation-menu");
+  const toggle = $("translation-toggle");
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  menu.hidden = !open;
+  if (!open) return;
+  const rect = toggle.getBoundingClientRect();
+  const width = menu.offsetWidth;
+  const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+  menu.style.left = `${left}px`;
+  if (rect.top > window.innerHeight / 2) {
+    menu.style.top = "";
+    menu.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+  } else {
+    menu.style.bottom = "";
+    menu.style.top = `${rect.bottom + 8}px`;
+  }
+  (menu.querySelector("[aria-pressed='true']") || menu.querySelector("button"))?.focus();
 }
 
 function updateQuranTransport() {
@@ -198,7 +229,9 @@ function ayahButton(verse, index) {
   arabic.append(number);
   const pill = document.createElement("span");
   pill.className = "repeat-pill";
-  pill.textContent = `↻ ${REPEAT_TIMES}×`;
+  pill.append(repeatIcon(), document.createElement("span"));
+  pill.lastChild.className = "repeat-text";
+  pill.lastChild.textContent = `${REPEAT_TIMES}×`;
   pill.title = `Diesen Vers ${REPEAT_TIMES}-mal wiederholen`;
   button.append(pill, arabic);
   return button;
@@ -287,9 +320,9 @@ function highlightQuran(forceScroll = false) {
     if (pill) {
       const repeating = on && state.quran.repeat?.index === cardIndex;
       pill.classList.toggle("is-on", repeating);
-      pill.textContent = repeating
-        ? `↻ ${state.quran.repeat.count}/${REPEAT_TIMES}`
-        : `↻ ${REPEAT_TIMES}×`;
+      const label = repeating ? `${state.quran.repeat.count}/${REPEAT_TIMES}` : `${REPEAT_TIMES}×`;
+      const text = pill.querySelector(".repeat-text");
+      if (text && text.textContent !== label) text.textContent = label;
     }
     card.querySelectorAll(".word").forEach((word, wordIndex) => {
       const current = on && range && wordIndex >= range.from && wordIndex < range.to;
@@ -630,9 +663,24 @@ function bind() {
   });
   for (const value of ["off", "de", "elmalili"]) {
     $(`translation-${value}`).addEventListener("click", () => {
+      setTranslationMenuOpen(false);
+      $("translation-toggle").focus();
       chooseTranslation(value);
     });
   }
+  $("translation-toggle").addEventListener("click", () => {
+    setTranslationMenuOpen($("translation-menu").hidden);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if ($("translation-menu").hidden) return;
+    if (event.target instanceof Element && event.target.closest("#translation-menu, #translation-toggle")) return;
+    setTranslationMenuOpen(false);
+  });
+  $("translation-menu").addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    setTranslationMenuOpen(false);
+    $("translation-toggle").focus();
+  });
   $("quran-play").addEventListener("click", toggleQuranPlay);
   $("quran-prev").addEventListener("click", () => stepAyah(-1));
   $("quran-next").addEventListener("click", () => stepAyah(1));
@@ -686,6 +734,7 @@ function init() {
   updateQuranTransport();
   showResume();
   bind();
+  setupIntro({ read: readStore, write: writeStore });
 
   setInterval(tickQuran, 100);
 }
