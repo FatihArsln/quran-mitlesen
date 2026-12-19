@@ -245,8 +245,11 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       const page = await context.newPage();
       await page.goto(site.url);
 
-      // Anleitung erscheint beim ersten Besuch, erste Seite: Auto.
+      // Anleitung erscheint beim ersten Besuch, zuerst die Sprache (Browser ist de-DE, also Deutsch vorgewählt).
       await page.waitForSelector("#intro", { state: "visible" });
+      assert.match(await page.locator("#intro-title").textContent(), /Sprache · Language · Dil/);
+      assert.equal(await page.getByRole("button", { name: "Deutsch", exact: true }).getAttribute("aria-pressed"), "true");
+      await page.getByRole("button", { name: "Deutsch", exact: true }).click();
       assert.match(await page.locator("#intro-title").textContent(), /Willkommen bei QuranCar/);
       assert.match(await page.locator("#intro .intro-safety").textContent(), /Bitte nicht während der Fahrt bedienen/);
       assert.match(await page.locator("#intro").textContent(), /unabhängiges Projekt/);
@@ -300,10 +303,12 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       await page.keyboard.press("Escape");
       await page.waitForSelector("#intro", { state: "hidden" });
 
-      // Zahnrad: Auto, Schriftgröße, Hell/Dunkel auf einer Seite.
+      // Zahnrad: Sprache, Auto, Darstellung, Schriftgröße, Wortmarkierung.
       await page.click("#settings");
       await page.waitForSelector("#intro", { state: "visible" });
       assert.match(await page.locator("#intro-title").textContent(), /Einstellungen/);
+      assert.equal(await page.locator("#settings-tab-lang").getAttribute("aria-current"), "true");
+      await page.click("#settings-tab-car");
       await page.getByRole("button", { name: "Xpeng (z. B. G6, G9, X9)" }).click();
       await page.click("#settings-tab-look");
       await page.getByRole("button", { name: "Dunkel", exact: true }).click();
@@ -329,6 +334,29 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
         document.documentElement.dataset.theme,
       ]), ["xpeng", "dark", "m", "dark"]);
       assert.equal(await page.locator("#help").count(), 0);
+
+      // Sprache wechseln: Englisch, dann Türkisch, dann zurück auf Deutsch.
+      await page.click("#settings");
+      await page.getByRole("button", { name: "English", exact: true }).click();
+      assert.equal(await page.locator("#intro-title").textContent(), "Settings");
+      assert.equal(await page.locator("#settings-tab-car").textContent(), "Car");
+      await page.click("#intro-next");
+      assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+      assert.match(await page.locator("#translation-toggle").textContent(), /^Translation: /);
+      assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Al-Fatihah");
+      assert.equal(await page.locator("#feedback-link").textContent(), "Ideas & feedback");
+      await page.click("#settings");
+      await page.getByRole("button", { name: "Türkçe", exact: true }).click();
+      assert.equal(await page.locator("#intro-title").textContent(), "Ayarlar");
+      await page.click("#intro-next");
+      assert.match(await page.locator("#translation-toggle").textContent(), /^Meal: /);
+      assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Fâtiha");
+      await page.reload();
+      assert.equal(await page.evaluate(() => document.documentElement.lang), "tr");
+      await page.click("#settings");
+      await page.getByRole("button", { name: "Deutsch", exact: true }).click();
+      await page.click("#intro-next");
+      assert.equal(await page.locator("#surah-1 .surah-names").textContent(), "Fâtiha · Die Eröffnung");
 
       // Feedback: Link unten mit Adresse, Betreff und gewähltem Auto.
       const href = await page.locator("#feedback-link").getAttribute("href");

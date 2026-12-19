@@ -18,7 +18,7 @@ Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften lieg
 
 ## Erster Besuch
 
-Beim ersten Öffnen erscheint eine kurze Einführung: was QuranCar ist, Auswahl des Autos, Schriftgröße (Klein bis Sehr groß) und Hell/Dunkel, danach fünf Schritte zur Bedienung. Oben öffnet das **i** die Erklärung (Willkommen und Anleitung), das **Zahnrad** die Einstellungen (Auto, Darstellung Hell/Dunkel, Schriftgröße, Wortmarkierung/Versatz). Die Übersetzung wählt man über den Knopf **Übersetzung** (kleines Menü). Die Symbole ✕ und ↻ sind SVG-Grafiken, weil diese Zeichen in der Schrift des Tesla-Browsers fehlen und dort nur als Rechteck erscheinen.
+Beim ersten Öffnen erscheint eine kurze Einführung: zuerst die Sprache der Seite (Deutsch, English, Türkçe; vorgewählt nach Browser-Sprache), dann was QuranCar ist, Auswahl des Autos, Schriftgröße (Klein bis Sehr groß) und Hell/Dunkel, danach fünf Schritte zur Bedienung. Oben öffnet das **i** die Erklärung (Willkommen und Anleitung), das **Zahnrad** die Einstellungen (Sprache, Auto, Darstellung Hell/Dunkel, Schriftgröße, Wortmarkierung/Versatz). Alle Texte stehen in `js/i18n.js`; Impressum, Datenschutz und Quellen bleiben auf Deutsch. Die Übersetzung wählt man über den Knopf **Übersetzung** (kleines Menü). Die Symbole ✕ und ↻ sind SVG-Grafiken, weil diese Zeichen in der Schrift des Tesla-Browsers fehlen und dort nur als Rechteck erscheinen.
 
 ## Feedback
 
