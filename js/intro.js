@@ -94,7 +94,7 @@ export function applyScale(id) {
  *  - "settings": Zahnrad – Auto, Schriftgröße, Hell/Dunkel auf einer Seite
  * @param {{ read: (name: string) => string | null, write: (name: string, value: string) => void }} store
  */
-export function setupIntro(store, { onLangChange = () => {} } = {}) {
+export function setupIntro(store, { onLangChange = () => {}, repeat = null } = {}) {
   const dialog = document.getElementById("intro");
   const body = document.getElementById("intro-body");
   const back = document.getElementById("intro-back");
@@ -115,6 +115,7 @@ export function setupIntro(store, { onLangChange = () => {} } = {}) {
     { id: "look", key: "settings.look" },
     { id: "size", key: "settings.size" },
     { id: "offset", key: "settings.offset" },
+    ...(repeat ? [{ id: "repeat", key: "settings.repeat" }] : []),
   ];
   const offsetControl = document.getElementById("offset-control");
   const offsetHome = document.getElementById("offset-home");
@@ -289,6 +290,15 @@ export function setupIntro(store, { onLangChange = () => {} } = {}) {
         panel.append(heading(t("settings.car"), "h3"), paragraph(t("intro.carText")), carChoices(render));
       } else if (settingsTab === "look") {
         panel.append(heading(t("settings.look"), "h3"), paragraph(t("settings.lookText")), themes);
+      } else if (settingsTab === "repeat" && repeat) {
+        const list = group("intro-choices intro-scales");
+        for (const n of repeat.choices) {
+          list.append(choiceButton(`${n}×`, repeat.get() === n, () => {
+            repeat.set(n);
+            render();
+          }));
+        }
+        panel.append(heading(t("settings.repeat"), "h3"), paragraph(t("settings.repeatText")), list);
       } else if (settingsTab === "offset") {
         panel.append(heading(t("settings.offset"), "h3"), paragraph(t("settings.offsetText1")), paragraph(t("settings.offsetText2")));
         if (offsetControl) panel.append(offsetControl);

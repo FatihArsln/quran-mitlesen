@@ -174,6 +174,19 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       assert.equal(await page.locator("#quran-stage .repeat-pill.is-on").count(), 0);
       assert.ok(audioRequests.length >= before);
 
+      // Anzahl im Zahnrad ändern: 3× statt 5×, gespeichert, Pill zeigt die neue Zahl.
+      await page.click("#settings");
+      await page.click("#settings-tab-repeat");
+      assert.equal(await page.locator("#intro .intro-choice").count(), 9);
+      await page.getByRole("button", { name: "3×", exact: true }).click();
+      await page.click("#intro-next");
+      assert.equal(await page.evaluate(() => localStorage.getItem("quran-mitlesen.repeat")), "3");
+      assert.equal((await page.locator("#quran-stage .ayah.active .repeat-pill").textContent()).trim(), "3×");
+      await page.click("#settings");
+      await page.click("#settings-tab-repeat");
+      await page.getByRole("button", { name: "5×", exact: true }).click();
+      await page.click("#intro-next");
+
       // Wiederholen lässt sich wieder ausschalten.
       await page.locator("#quran-stage .ayah.active .repeat-pill").click();
       await page.waitForSelector("#quran-stage .ayah.active .repeat-pill.is-on");

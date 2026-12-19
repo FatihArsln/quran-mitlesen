@@ -9,7 +9,9 @@ import { setupIntro } from "./intro.js";
 import { applyStaticTexts, detectLang, getLang, langById, setLang, t } from "./i18n.js";
 
 const OFFSET_LIMIT = 15;
-const REPEAT_TIMES = 5;
+/** Wie oft „Wiederholen“ einen Vers spielt; im Zahnrad einstellbar, fest begrenzt. */
+export const REPEAT_CHOICES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+let REPEAT_TIMES = 5;
 
 const $ = (id) => document.getElementById(id);
 
@@ -792,6 +794,20 @@ function bindPlayer(player) {
   });
 }
 
+function repeatChoice(stored) {
+  const value = Number(stored);
+  return REPEAT_CHOICES.includes(value) ? value : 5;
+}
+
+/** Neue Wiederholungszahl übernehmen; laufende Wiederholung endet spätestens bei der neuen Zahl. */
+function setRepeatTimes(value) {
+  REPEAT_TIMES = repeatChoice(value);
+  writeStore("repeat", String(REPEAT_TIMES));
+  if (state.quran.repeat && state.quran.repeat.count > REPEAT_TIMES) state.quran.repeat.count = REPEAT_TIMES;
+  refreshTexts();
+  highlightQuran(false);
+}
+
 /** Nach Sprachwechsel alle dynamischen Texte neu setzen. */
 function refreshTexts() {
   applyStaticTexts();
@@ -805,6 +821,8 @@ function refreshTexts() {
   showResume();
   document.querySelectorAll(".repeat-pill").forEach((pill) => {
     pill.title = t("app.repeatTitle", { n: REPEAT_TIMES });
+    const text = pill.querySelector(".repeat-text");
+    if (text && !pill.classList.contains("is-on")) text.textContent = `${REPEAT_TIMES}×`;
   });
 }
 
@@ -821,6 +839,7 @@ function init() {
     : DEFAULT_RECITER_ID;
   state.quran.translation = translationChoice(readStore("translation"));
   state.resume = parseResume(readStore("resume"));
+  REPEAT_TIMES = repeatChoice(readStore("repeat"));
 
   fillReciters();
   renderSurahList();
@@ -830,7 +849,10 @@ function init() {
   updateQuranTransport();
   showResume();
   bind();
-  setupIntro({ read: readStore, write: writeStore }, { onLangChange: refreshTexts });
+  setupIntro({ read: readStore, write: writeStore }, {
+    onLangChange: refreshTexts,
+    repeat: { choices: REPEAT_CHOICES, get: () => REPEAT_TIMES, set: setRepeatTimes },
+  });
   updateFullscreenButton();
 
   setInterval(tickQuran, 100);
