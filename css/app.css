@@ -842,3 +842,19 @@ html[data-theme="light"] .menu-panel { box-shadow: 0 18px 50px rgba(60, 45, 15, 
   .settings-layout { grid-template-columns: 1fr; }
   .settings-nav { flex-direction: row; flex-wrap: wrap; }
 }
+
+/* Feedback */
+.site-footer a.feedback-link { color: var(--accent-text); font-weight: 700; }
+.intro-feedback {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 16px;
+  min-height: var(--hit);
+  padding: 0 20px;
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: #14110a;
+  font-weight: 800;
+  text-decoration: none;
+}
+.intro-feedback:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }

@@ -20,6 +20,10 @@ Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften lieg
 
 Beim ersten Öffnen erscheint eine kurze Einführung: was QuranCar ist, Auswahl des Autos, Schriftgröße (Klein bis Sehr groß) und Hell/Dunkel, danach fünf Schritte zur Bedienung. Oben öffnet das **i** die Erklärung (Willkommen und Anleitung), das **Zahnrad** die Einstellungen (Auto, Schriftgröße, Hell/Dunkel). Die Übersetzung wählt man über den Knopf **Übersetzung** (kleines Menü). Die Symbole ✕ und ↻ sind SVG-Grafiken, weil diese Zeichen in der Schrift des Tesla-Browsers fehlen und dort nur als Rechteck erscheinen.
 
+## Feedback
+
+Unten steht **Ideen & Feedback**, außerdem ein Knopf in der Info (i) und auf der letzten Seite der Anleitung. Alle öffnen eine E-Mail an info@klaryo.de mit Betreff „Feedback zu QuranCar“; im Text stehen das gewählte Auto und die Bildschirmgröße (lassen sich vor dem Senden löschen). Kein Formular, kein Server.
+
 ## Weiterhören und Wiederholen
 
 Eine Sure antippen lädt sie und spielt sofort ab. Nach dem letzten Vers geht es automatisch mit der nächsten Sure weiter (nach Sure 114 ist Schluss). Auf dem Tesla-Bildschirm füllt die offene Surenliste den ganzen Bildschirm; die Leiste mit Rezitator und Abspielen bleibt darunter.

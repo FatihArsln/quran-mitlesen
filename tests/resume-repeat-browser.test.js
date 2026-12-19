@@ -318,6 +318,14 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
       ]), ["xpeng", "dark", "m", "dark"]);
       assert.equal(await page.locator("#help").count(), 0);
 
+      // Feedback: Link unten mit Adresse, Betreff und gewähltem Auto.
+      const href = await page.locator("#feedback-link").getAttribute("href");
+      assert.match(href, /^mailto:info@klaryo\.de\?subject=Feedback%20zu%20QuranCar&body=/);
+      assert.match(decodeURIComponent(href), /Auto: Xpeng/);
+      await page.click("#info");
+      assert.equal(await page.locator("#intro .intro-feedback").count(), 1);
+      await page.keyboard.press("Escape");
+
       // ✕ und ↻ sind SVG, keine Schriftzeichen (fehlen im Tesla-Browser).
       const text = await page.evaluate(() => document.body.innerText);
       assert.ok(!/[✕↻]/.test(text), "Zeichen ✕ oder ↻ im Text");
