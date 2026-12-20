@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 const root = path.resolve(import.meta.dirname, "..");
-const SCAN = ["index.html", "css", "js"];
+const SCAN = ["index.html", "css", "js", "sure"];
 const SCRIPTS = "scripts";
 const ALLOWED = new Set([
   "api.quran.com",
@@ -16,6 +16,7 @@ const SCRIPT_HOSTS = new Set([
   ...ALLOWED,
   "www.kuran-meali.com.tr",
   "archive.org",
+  "www.sitemaps.org",
 ]);
 const FORBIDDEN = ["youtube.com", "youtu.be", "ytimg.com", "lrclib.net", "googleapis.com", "gstatic.com"];
 

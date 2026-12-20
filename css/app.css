@@ -412,12 +412,16 @@ main {
   border-radius: 0;
   min-height: 88px;
   padding: 0.4em 4vw 0.7em;
+}
+
+/* Nur im Mitlesen: inaktive Verse abdunkeln. Statische Suren-Seiten (.surah-page) bleiben voll lesbar. */
+#quran-stage .ayah {
   opacity: 0.28;
 }
 
-.ayah.near { opacity: 0.52; }
+#quran-stage .ayah.near { opacity: 0.52; }
 
-.ayah.active {
+#quran-stage .ayah.active {
   opacity: 1;
   background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
 }
@@ -432,7 +436,7 @@ main {
   width: 100%;
 }
 
-.ayah.active .ayah-arabic {
+#quran-stage .ayah.active .ayah-arabic {
   font-size: clamp(3rem, calc(4.6vw * var(--text-scale, 1)), 4.6rem);
 }
 
@@ -468,7 +472,7 @@ main {
   line-height: 1.35;
 }
 
-.ayah.active .ayah-tr {
+#quran-stage .ayah.active .ayah-tr {
   color: var(--text);
   font-size: clamp(1.2rem, calc(1.8vw * var(--text-scale, 1)), 1.55rem);
 }
@@ -584,6 +588,184 @@ body.legal {
 .legal-links a[aria-current="page"] {
   color: var(--accent-text);
   font-weight: 800;
+}
+
+.surah-doc {
+  max-width: 46rem;
+}
+
+.surah-page {
+  color: #fffdf8;
+}
+
+.surah-header {
+  margin: 0 0 1.2rem;
+}
+
+.surah-kicker {
+  margin: 0 0 0.35em;
+  color: #d7c7a2;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.surah-header h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35em 0.75em;
+  color: #fffdf8;
+}
+
+.surah-ar-title {
+  font-family: var(--arabic);
+  font-weight: 700;
+  font-size: 1.15em;
+  color: #fffdf8;
+}
+
+.surah-sub,
+.surah-lead {
+  margin: 0.35em 0 0.9em;
+  color: #e8e0d2;
+  line-height: 1.45;
+}
+
+.surah-actions {
+  margin: 0 0 1rem;
+}
+
+.surah-reader-link {
+  display: inline-block;
+  padding: 0.55em 0.95em;
+  border-radius: var(--radius);
+  background: var(--gold-dim);
+  color: var(--accent-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.surah-pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 1.4rem;
+  font-size: 0.92rem;
+}
+
+.surah-pager a:last-child,
+.surah-pager > :last-child {
+  text-align: end;
+}
+
+.surah-pager a:nth-child(2) {
+  text-align: center;
+}
+
+.ayah-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.surah-page .ayah {
+  display: block;
+  opacity: 1;
+  min-height: 0;
+  margin: 0 0 1.35rem;
+  padding: 0 0 1.2rem;
+  border-bottom: 1px solid var(--line);
+  align-items: stretch;
+}
+
+.ayah-meta {
+  margin: 0 0 0.45em;
+}
+
+.ayah-num {
+  display: inline-block;
+  min-width: 1.6em;
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.surah-page .ayah-tr {
+  display: block;
+  direction: ltr;
+  text-align: start;
+  max-width: none;
+  margin: 0.2em 0;
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.6;
+  opacity: 1;
+}
+
+.ayah-label {
+  display: inline-block;
+  margin-inline-end: 0.45em;
+  color: #f0c14a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.surah-sources {
+  margin-top: 2rem;
+}
+
+.surah-index-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.surah-index-list li {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.surah-index-list a {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(4rem, auto) 1fr;
+  gap: 0.65rem 0.9rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.surah-index-no {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.surah-index-ar {
+  font-family: var(--arabic);
+  font-size: 1.2rem;
+  text-align: right;
+}
+
+.surah-index-names {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 560px) {
+  .surah-index-list a {
+    grid-template-columns: 2rem 1fr;
+    grid-template-areas:
+      "no ar"
+      "no names";
+  }
+
+  .surah-index-no { grid-area: no; }
+  .surah-index-ar { grid-area: ar; text-align: start; }
+  .surah-index-names { grid-area: names; }
 }
 
 body.is-focus .topbar,

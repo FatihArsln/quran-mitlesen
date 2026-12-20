@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build:surah-pages": "node scripts/build-surah-pages.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2"

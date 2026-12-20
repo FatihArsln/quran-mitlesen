@@ -168,7 +168,9 @@ describe("Rechtstexte", () => {
     assert.match(index, /href="\.\/impressum\.html"/);
     assert.match(index, /href="\.\/datenschutz\.html"/);
     assert.match(index, /href="\.\/quellen\.html"/);
+    assert.match(index, /href="\.\/sure\/"/);
     assert.equal(fs.existsSync(path.join(root, "favicon.ico")), true);
+    assert.equal(fs.existsSync(path.join(root, "og-qurancar.jpg")), true);
     const canonical = {
       "index.html": "https://qurancar.de/",
       "impressum.html": "https://qurancar.de/impressum.html",
@@ -188,6 +190,7 @@ describe("Rechtstexte", () => {
     assert.match(robots, /^Sitemap: https:\/\/qurancar\.de\/sitemap\.xml$/m);
     const sitemap = read("sitemap.xml");
     for (const href of Object.values(canonical)) assert.ok(sitemap.includes(`<loc>${href}</loc>`), href);
+    assert.ok(sitemap.includes("<loc>https://qurancar.de/sure/</loc>"));
     for (const name of ["impressum.html", "datenschutz.html", "quellen.html", "index.html"]) {
       const text = read(name);
       assert.ok(text.includes(CSP), `${name} CSP`);
