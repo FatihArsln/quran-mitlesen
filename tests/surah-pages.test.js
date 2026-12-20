@@ -102,4 +102,11 @@ describe("Statische Suren-Seiten", () => {
     assert.equal(/fetchJson|fetchSurahBundle/.test(script), false);
     assert.ok(script.includes("tr-elmalili"));
   });
+
+  it("dunkelt Suren-Seiten nicht mit der Mitlesen-Opacity ab", () => {
+    const css = read("css/app.css");
+    assert.match(css, /#quran-stage \.ayah\s*\{[^}]*opacity:\s*0\.28/s);
+    assert.match(css, /\.surah-page \.ayah\s*\{[^}]*opacity:\s*1/s);
+    assert.equal(/^\.ayah\s*\{[^}]*opacity:\s*0\.28/m.test(css), false);
+  });
 });

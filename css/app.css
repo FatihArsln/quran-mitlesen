@@ -412,12 +412,16 @@ main {
   border-radius: 0;
   min-height: 88px;
   padding: 0.4em 4vw 0.7em;
+}
+
+/* Nur im Mitlesen: inaktive Verse abdunkeln. Statische Suren-Seiten (.surah-page) bleiben voll lesbar. */
+#quran-stage .ayah {
   opacity: 0.28;
 }
 
-.ayah.near { opacity: 0.52; }
+#quran-stage .ayah.near { opacity: 0.52; }
 
-.ayah.active {
+#quran-stage .ayah.active {
   opacity: 1;
   background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
 }
@@ -432,7 +436,7 @@ main {
   width: 100%;
 }
 
-.ayah.active .ayah-arabic {
+#quran-stage .ayah.active .ayah-arabic {
   font-size: clamp(3rem, calc(4.6vw * var(--text-scale, 1)), 4.6rem);
 }
 
@@ -468,7 +472,7 @@ main {
   line-height: 1.35;
 }
 
-.ayah.active .ayah-tr {
+#quran-stage .ayah.active .ayah-tr {
   color: var(--text);
   font-size: clamp(1.2rem, calc(1.8vw * var(--text-scale, 1)), 1.55rem);
 }
@@ -666,10 +670,14 @@ body.legal {
   padding: 0;
 }
 
-.ayah {
+.surah-page .ayah {
+  display: block;
+  opacity: 1;
+  min-height: 0;
   margin: 0 0 1.35rem;
   padding: 0 0 1.2rem;
   border-bottom: 1px solid var(--line);
+  align-items: stretch;
 }
 
 .ayah-meta {
@@ -683,12 +691,17 @@ body.legal {
   font-weight: 800;
 }
 
-.ayah-tr {
+.surah-page .ayah-tr {
+  display: block;
+  direction: ltr;
+  text-align: start;
+  max-width: none;
   margin: 0.2em 0;
   color: #ffffff;
   font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.6;
+  opacity: 1;
 }
 
 .ayah-label {
