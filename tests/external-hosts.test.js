@@ -11,6 +11,8 @@ const ALLOWED = new Set([
   "verses.quran.com",
   "mirrors.quranicaudio.com",
   "qurancar.de",
+  // Nur Kennung des JSON-LD-Vokabulars in index.html; wird nie abgerufen.
+  "schema.org",
 ]);
 const SCRIPT_HOSTS = new Set([
   ...ALLOWED,

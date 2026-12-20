@@ -1056,3 +1056,14 @@ html[data-theme="light"] .menu-panel { box-shadow: 0 18px 50px rgba(60, 45, 15, 
 .play-button .icon { width: 30px; height: 30px; grid-area: 1 / 1; }
 .play-button[data-state="play"] .icon-pause,
 .play-button[data-state="pause"] .icon-play { display: none; }
+
+/* Kurze Beschreibung der Seite unten (für Besucher und Suchmaschinen) */
+.site-about {
+  margin: 14px 8px 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: center;
+}
+h1.brand { margin: 0; font-size: 1rem; }
+h2.quran-heading { margin: 0; }

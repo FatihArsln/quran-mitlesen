@@ -1,0 +1,24 @@
+# QuranCar
+
+> QuranCar (https://qurancar.de) ist eine kostenlose Webseite ohne Werbung und ohne Anmeldung, mit der man den Quran im Browser des Autos hören und groß mitlesen kann: Die Rezitation läuft, Vers und Wort werden markiert, auf Wunsch mit deutscher oder türkischer Übersetzung. Sie ist für große Touchscreens im Auto gemacht und funktioniert auch auf Handy und Tablet. Bedienung bitte nur im Stand oder durch Beifahrer.
+
+QuranCar is a free, ad-free website for listening to the Quran in the car and reading along in large text, with word highlighting and an optional German or Turkish translation. Interface languages: German, English, Turkish.
+
+QuranCar ist ein unabhängiges, privates Projekt und steht in keiner Verbindung zu Autoherstellern oder zur Quran Foundation.
+
+## Seiten
+
+- [QuranCar – Mitlesen](https://qurancar.de/): Surenliste, Rezitation, Vers- und Wortmarkierung, Vollbild, Weiterhören, Vers wiederholen
+- [Alle Suren](https://qurancar.de/sure/): Übersicht der 114 Suren, je eine Seite mit der türkischen Übersetzung von Elmalılı
+- [Quellen](https://qurancar.de/quellen.html): Herkunft von Qurantext, Übersetzungen, Rezitationen und Schriften
+- [Impressum](https://qurancar.de/impressum.html)
+- [Datenschutz](https://qurancar.de/datenschutz.html)
+
+## Quellen
+
+- Arabischer Text, deutsche Übersetzung (Bubenheim & Elyas), Wortzeiten und Rezitationen werden beim Abspielen von der Quran.com API der Quran Foundation geladen und nicht auf dieser Seite gespeichert. Quran data provided by Quran Foundation.
+- Türkische Übersetzung: Elmalılı Muhammed Hamdi Yazır, Hak Dini Kur'an Dili (Originaltext, gemeinfrei).
+
+## Kontakt
+
+- Ideen und Feedback: info@klaryo.de
