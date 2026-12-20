@@ -10,27 +10,53 @@
     <link rel="canonical" href="https://qurancar.de/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="QuranCar" />
-    <meta property="og:title" content="QuranCar" />
+    <meta property="og:title" content="QuranCar – Quran im Auto hören und mitlesen" />
     <meta property="og:description" content="QuranCar liest den Quran im Auto mit: arabischer Text, Wortmarkierung und auf Wunsch deutsche oder türkische Übersetzung." />
     <meta property="og:url" content="https://qurancar.de/" />
     <meta property="og:image" content="https://qurancar.de/og-qurancar.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="QuranCar" />
+    <meta name="twitter:title" content="QuranCar – Quran im Auto hören und mitlesen" />
     <meta name="twitter:description" content="QuranCar liest den Quran im Auto mit: arabischer Text, Wortmarkierung und auf Wunsch deutsche oder türkische Übersetzung." />
     <meta name="twitter:image" content="https://qurancar.de/og-qurancar.jpg" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'"
     />
-    <title>QuranCar</title>
+    <title>QuranCar – Quran im Auto hören und mitlesen · Kur'an meal</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "QuranCar",
+        "url": "https://qurancar.de/",
+        "description": "Quran im Auto hören und mitlesen: Rezitation mit Vers- und Wortmarkierung, auf Wunsch mit deutscher oder türkischer Übersetzung. Kostenlos, ohne Werbung, ohne Anmeldung.",
+        "applicationCategory": "ReferenceApplication",
+        "operatingSystem": "Webbrowser",
+        "inLanguage": [
+          "de",
+          "tr",
+          "en"
+        ],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "publisher": {
+          "@type": "Person",
+          "name": "Fatih Arslan"
+        }
+      }
+    </script>
     <link rel="stylesheet" href="./css/app.css" />
     <link rel="icon" href="./favicon.ico" sizes="any" />
   </head>
   <body>
     <header class="topbar">
-      <p class="brand">QuranCar</p>
+      <h1 class="brand">QuranCar</h1>
       <button type="button" id="resume" class="primary resume" hidden></button>
       <button type="button" id="info" class="icon-button" aria-haspopup="dialog" aria-label="Info: Was ist QuranCar und wie funktioniert es?" data-i18n-aria="app.info" title="Info"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.5" fill="currentColor"/></svg></button>
       <button type="button" id="settings" class="icon-button" aria-haspopup="dialog" aria-label="Einstellungen" data-i18n-aria="app.settings" title="Einstellungen" data-i18n-title="app.settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
@@ -56,11 +82,12 @@
             <label class="sr" for="surah-filter" data-i18n="app.search">Sure suchen</label>
             <input id="surah-filter" type="search" placeholder="Sure suchen" data-i18n-placeholder="app.search" autocomplete="off" />
             <div id="surah-list" class="surah-list" role="list"></div>
+            <p class="site-about" data-i18n="app.about">QuranCar: den Quran im Auto hören und groß mitlesen, Vers für Vers mit Wortmarkierung, auf Wunsch mit deutscher oder türkischer Übersetzung. Kostenlos und ohne Werbung.</p>
           </aside>
           <div class="quran-main">
             <div class="toolbar quran-toolbar">
               <button type="button" id="surah-toggle" aria-expanded="true" aria-controls="surah-rail">Suren</button>
-              <h1 id="quran-heading" class="quran-heading">Sure wählen</h1>
+              <h2 id="quran-heading" class="quran-heading">Sure wählen</h2>
               <label class="sr" for="reciter" data-i18n="app.reciter">Rezitator</label>
               <select id="reciter" aria-label="Rezitator" data-i18n-aria="app.reciter"></select>
               <button type="button" id="translation-toggle" class="menu-toggle" aria-expanded="false" aria-controls="translation-menu">Übersetzung: Aus</button>

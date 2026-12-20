@@ -81,7 +81,7 @@ describe("Vollbild und Netz", () => {
         localStorage.setItem("quran-mitlesen.offset", "1.5");
       });
       await page.goto(site.url);
-      assert.equal(await page.title(), "QuranCar");
+      assert.equal(await page.title(), "QuranCar – Quran im Auto hören und mitlesen · Kur'an meal");
       const icon = await page.request.get(new URL("favicon.ico", site.url).href);
       assert.equal(icon.status(), 200);
       assert.match(icon.headers()["content-type"] || "", /icon/);
