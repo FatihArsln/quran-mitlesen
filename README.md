@@ -36,7 +36,9 @@ Am aktuellen Vers steht rechts oben **↻ 5×**. Antippen wiederholt diesen Vers
 
 Alle 114 Suren mit arabischem, türkischem und deutschem Namen. Rezitator wählen. Audio und Wortzeiten kommen von der Quran.com API v4 (Versdateien mit Segmenten). Arabisch in Scheherazade New, von rechts nach links. Übersetzung: **Aus**, **Deutsch** (Bubenheim & Elyas) oder **Türkçe – Elmalılı (orijinal)**. Der türkische Meal liegt im Repository (`data/tr-elmalili/`) und wird von derselben Seite geladen.
 
-Unten, und im Vollbild ausgeblendet: [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Im Browser gespeichert bleiben zehn Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung, Wiederholungszahl und die zuletzt gespielte Stelle.
+Zusätzlich gibt es unter [Suren](sure/) eine crawlbare Seite je Sure mit Namen und der gemeinfreien türkischen Übersetzung (Elmalılı) im HTML. Arabischer Text und deutsche Übersetzung stehen absichtlich nicht in diesen Dateien und nicht im Repository (Quran Foundation Developer Terms: kein Build-Time-Bundle / keine Redistribution in öffentlichen Repos); sie erscheinen nur im Mitlesen über die Quran.com API. Von den Suren-Seiten führt `?sure=<Nummer>` zurück in den Mitlese-Modus.
+
+Unten, und im Vollbild ausgeblendet: [Suren](sure/), [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Im Browser gespeichert bleiben zehn Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung, Wiederholungszahl und die zuletzt gespielte Stelle.
 
 ## Entwicklung
 
@@ -45,6 +47,12 @@ npm install
 npm test
 ```
 
-`npm test` prüft Worttiming, türkische Surensuche und kopflos, dass Vollbild die Steuerung ausblendet und die Seite keine fremden Hosts anfragt. `tests/resume-repeat-browser.test.js` prüft Weiterhören, das ✕ im Vollbild und „5× wiederholen“ ohne Netz (API und Audio werden im Test ersetzt).
+Die Suren-Seiten unter `sure/` liegen fertig im Repository (nur Elmalılı + Suren-Namen). Neu erzeugen:
+
+```bash
+npm run build:surah-pages
+```
+
+`npm test` prüft Worttiming, türkische Surensuche, die Suren-Seiten und kopflos, dass Vollbild die Steuerung ausblendet und die Seite keine fremden Hosts anfragt. `tests/resume-repeat-browser.test.js` prüft Weiterhören, das ✕ im Vollbild und „5× wiederholen“ ohne Netz (API und Audio werden im Test ersetzt).
 
 GitHub Pages wird bei einem Push auf `main` aus dem Repository-Wurzelverzeichnis veröffentlicht (`.nojekyll`, `configure-pages` mit `enablement: true`, `upload-pages-artifact`, `deploy-pages`). Repository: https://github.com/FatihArsln/quran-mitlesen

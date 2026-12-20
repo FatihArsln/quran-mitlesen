@@ -429,6 +429,19 @@ async function playSurah(id) {
   if (loaded && state.quran.chapter === id) playAyah(state.quran.index);
 }
 
+/** Deep-Link von den Suren-Seiten: ?sure=36 oder ?surah=36. */
+function chapterFromQuery() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const raw = params.get("sure") ?? params.get("surah");
+    if (raw == null || raw === "") return null;
+    const id = Number(raw);
+    return surahById(id)?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Nach dem letzten Vers automatisch mit der nächsten Sure weitermachen. */
 function playNextSurah() {
   const next = (state.quran.chapter || 0) + 1;
@@ -854,6 +867,12 @@ function init() {
     repeat: { choices: REPEAT_CHOICES, get: () => REPEAT_TIMES, set: setRepeatTimes },
   });
   updateFullscreenButton();
+
+  const linked = chapterFromQuery();
+  if (linked) {
+    // Von der Suren-Seite: Sure laden, nicht automatisch abspielen.
+    selectSurah(linked);
+  }
 
   setInterval(tickQuran, 100);
 }
