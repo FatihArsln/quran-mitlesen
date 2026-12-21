@@ -31,6 +31,27 @@ body.landing {
   margin: 0.45em 0;
 }
 
+.landing-langs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.landing-langs a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+.landing-langs a[aria-current="page"] {
+  color: var(--accent-text);
+  font-weight: 800;
+}
+
 .landing-lead {
   color: var(--text);
   font-size: 1.05rem;
@@ -51,7 +72,7 @@ body.landing {
   font-weight: 700;
 }
 
-.landing-cta {
+.landing-doc a.landing-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -65,7 +86,7 @@ body.landing {
   text-decoration: none;
 }
 
-.landing-cta:focus-visible {
+.landing-doc a.landing-cta:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -130,7 +151,7 @@ body.landing {
     padding: 22px 16px 48px;
   }
 
-  .landing-cta {
+  .landing-doc a.landing-cta {
     width: 100%;
   }
 }

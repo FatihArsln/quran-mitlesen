@@ -196,7 +196,7 @@ describe("Rechtstexte", () => {
       assert.ok(text.includes(CSP), `${name} CSP`);
       assert.equal(text.includes("unsafe-inline"), false, name);
       assert.equal(/<script\b/i.test(text) && name !== "index.html", false, name);
-      for (const match of text.matchAll(/href="([^"]+)"/g)) {
+      for (const match of text.matchAll(/(?:^|[\s])href="([^"]+)"/g)) {
         const href = match[1];
         if (href.startsWith("mailto:") || href.startsWith("./") || href.startsWith("#")) continue;
         const host = new URL(href).hostname;

@@ -44,6 +44,8 @@ const TEXT = {
     "app.feedback": "Ideen & Feedback",
     "app.about": "QuranCar: den Quran im Auto hören und groß mitlesen, Vers für Vers mit Wortmarkierung, auf Wunsch mit deutscher oder türkischer Übersetzung. Kostenlos und ohne Werbung.",
     "app.surahPages": "Suren",
+    "app.teslaLanding": "Im Tesla",
+    "app.teslaLandingHref": "./quran-im-tesla-hoeren/",
     "app.imprint": "Impressum",
     "app.privacy": "Datenschutz",
     "app.sources": "Quellen",
@@ -154,6 +156,8 @@ const TEXT = {
     "app.feedback": "Ideas & feedback",
     "app.about": "QuranCar: listen to the Quran in your car and read along in large text, verse by verse with word highlighting, with a German or Turkish translation if you like. Free and without ads.",
     "app.surahPages": "Surahs",
+    "app.teslaLanding": "In Tesla",
+    "app.teslaLandingHref": "./listen-to-quran-in-tesla/",
     "app.imprint": "Imprint",
     "app.privacy": "Privacy",
     "app.sources": "Sources",
@@ -264,6 +268,8 @@ const TEXT = {
     "app.feedback": "Fikir ve geri bildirim",
     "app.about": "QuranCar: arabada Kur'an'ı dinle ve büyük harflerle takip et, ayet ayet kelime işaretiyle, istersen Türkçe veya Almanca meal ile. Ücretsiz ve reklamsız.",
     "app.surahPages": "Sureler",
+    "app.teslaLanding": "Tesla'da",
+    "app.teslaLandingHref": "./teslada-kuran-dinle/",
     "app.imprint": "Künye",
     "app.privacy": "Gizlilik",
     "app.sources": "Kaynaklar",
@@ -373,12 +379,13 @@ export function t(key, params = {}) {
   return text.replace(/\{(\w+)\}/g, (_, name) => (name in params ? String(params[name]) : `{${name}}`));
 }
 
-/** Texte im HTML mit data-i18n, data-i18n-aria, data-i18n-title, data-i18n-placeholder. */
+/** Texte im HTML mit data-i18n, data-i18n-aria, data-i18n-title, data-i18n-placeholder, data-i18n-href. */
 export function applyStaticTexts(root = document) {
   for (const el of root.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   for (const el of root.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
   for (const el of root.querySelectorAll("[data-i18n-title]")) el.title = t(el.dataset.i18nTitle);
   for (const el of root.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = t(el.dataset.i18nPlaceholder);
+  for (const el of root.querySelectorAll("[data-i18n-href]")) el.setAttribute("href", t(el.dataset.i18nHref));
 }
 
 export function hasAllKeys() {
