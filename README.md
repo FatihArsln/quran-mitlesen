@@ -38,7 +38,7 @@ Alle 114 Suren mit arabischem, türkischem und deutschem Namen. Rezitator wähle
 
 Zusätzlich gibt es unter [Suren](sure/) eine crawlbare Seite je Sure mit Namen und der gemeinfreien türkischen Übersetzung (Elmalılı) im HTML. Arabischer Text und deutsche Übersetzung stehen absichtlich nicht in diesen Dateien und nicht im Repository (Quran Foundation Developer Terms: kein Build-Time-Bundle / keine Redistribution in öffentlichen Repos); sie erscheinen nur im Mitlesen über die Quran.com API. Von den Suren-Seiten führt `?sure=<Nummer>` zurück in den Mitlese-Modus.
 
-Unten, und im Vollbild ausgeblendet: [Suren](sure/), [Im Tesla](quran-im-tesla-hoeren/), [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Die Seite [Quran im Tesla hören](quran-im-tesla-hoeren/) erklärt die Nutzung im Autobrowser. Im Browser gespeichert bleiben zehn Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung, Wiederholungszahl und die zuletzt gespielte Stelle.
+Unten, und im Vollbild ausgeblendet: [Suren](sure/), [Im Tesla](quran-im-tesla-hoeren/), [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Der Tesla-Link folgt der Oberflächensprache und führt auf [Quran im Tesla hören](quran-im-tesla-hoeren/), [Listen to the Quran in a Tesla](listen-to-quran-in-tesla/) oder [Tesla'da Kur'an dinle](teslada-kuran-dinle/). Im Browser gespeichert bleiben zehn Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung, Wiederholungszahl und die zuletzt gespielte Stelle.
 
 ## Entwicklung
 
