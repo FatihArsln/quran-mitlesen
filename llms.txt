@@ -9,6 +9,7 @@ QuranCar ist ein unabhängiges, privates Projekt und steht in keiner Verbindung 
 ## Seiten
 
 - [QuranCar – Mitlesen](https://qurancar.de/): Surenliste, Rezitation, Vers- und Wortmarkierung, Vollbild, Weiterhören, Vers wiederholen
+- [Quran im Tesla hören](https://qurancar.de/quran-im-tesla-hoeren/): Kurzanleitung, Funktionsumfang und Hinweise zur Nutzung im Autobrowser
 - [Alle Suren](https://qurancar.de/sure/): Übersicht der 114 Suren, je eine Seite mit der türkischen Übersetzung von Elmalılı
 - [Quellen](https://qurancar.de/quellen.html): Herkunft von Qurantext, Übersetzungen, Rezitationen und Schriften
 - [Impressum](https://qurancar.de/impressum.html)
