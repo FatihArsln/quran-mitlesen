@@ -91,12 +91,30 @@ ${body}
 `;
 }
 
+/** Google zeigt Titel bis etwa 60 und Beschreibungen bis etwa 155 Zeichen. */
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MAX = 155;
+
+function firstThatFits(candidates, max) {
+  return candidates.find((text) => [...text].length <= max) || candidates[candidates.length - 1];
+}
+
 function surahTitle(surah) {
-  return `Sure ${surah.simple} (${surah.turkish}) · Elmalılı & Mitlesen · QuranCar`;
+  return firstThatFits([
+    `Sure ${surah.simple} (${surah.turkish}) · Elmalılı & Mitlesen · QuranCar`,
+    `Sure ${surah.simple} (${surah.turkish}) · Elmalılı · QuranCar`,
+    `Sure ${surah.simple} (${surah.turkish}) · QuranCar`,
+    `Sure ${surah.simple} · QuranCar`,
+  ], TITLE_MAX);
 }
 
 function surahDescription(surah) {
-  return `Sure ${surah.id} ${surah.simple} (${surah.arabic}, ${surah.turkish}): türkische Übersetzung von Elmalılı (gemeinfrei). Arabischer Text und deutsche Übersetzung (Bubenheim & Elyas) im interaktiven Mitlesen von QuranCar.`;
+  const name = `Sure ${surah.id} ${surah.simple} (${surah.turkish})`;
+  return firstThatFits([
+    `${name} auf Türkisch (Elmalılı, gemeinfrei), mit arabischem Text und deutscher Übersetzung zum Mitlesen – kostenlos auf QuranCar.`,
+    `${name} auf Türkisch (Elmalılı), mit arabischem Text und deutscher Übersetzung zum Mitlesen – kostenlos auf QuranCar.`,
+    `${name} auf Türkisch (Elmalılı), Arabisch und Deutsch zum Mitlesen – kostenlos auf QuranCar.`,
+  ], DESCRIPTION_MAX);
 }
 
 function renderAyahs(surah, elmalili) {
@@ -255,6 +273,10 @@ export async function buildSurahPages({ root = ROOT } = {}) {
     `${SITE}/impressum.html`,
     `${SITE}/datenschutz.html`,
     `${SITE}/quellen.html`,
+    // Landingpages (von Hand gepflegt), damit sie beim Neuerzeugen nicht verloren gehen.
+    `${SITE}/quran-im-tesla-hoeren/`,
+    `${SITE}/listen-to-quran-in-tesla/`,
+    `${SITE}/teslada-kuran-dinle/`,
     SURAH_INDEX_CANONICAL,
     ...SURAHS.map((surah) => surahCanonicalUrl(surah)),
   ];
