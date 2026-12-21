@@ -1,0 +1,147 @@
+/* SEO-Landingpage: scrollbar, große Schrift, gleiche Schriften und Farben wie die App. */
+
+body.landing {
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  overflow: auto;
+}
+
+.landing-doc {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 28px 22px 64px;
+  line-height: 1.55;
+}
+
+.landing-doc h1 {
+  margin: 0 0 0.45em;
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.landing-doc h2 {
+  margin: 1.7em 0 0.4em;
+  font-size: 1.2rem;
+}
+
+.landing-doc p,
+.landing-doc li {
+  margin: 0.45em 0;
+}
+
+.landing-lead {
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+.landing-doc p a,
+.landing-doc li a {
+  color: var(--accent-text);
+}
+
+.landing-safety {
+  margin: 1.1rem 0 1.3rem;
+  padding: 14px 16px;
+  border: 1px solid rgba(240, 193, 74, 0.35);
+  border-radius: var(--radius);
+  background: var(--gold-dim);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.landing-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit);
+  margin: 0.4rem 0 0.2rem;
+  padding: 0 22px;
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: #14110a;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.landing-cta:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.landing-steps {
+  margin: 0.4em 0 0;
+  padding-left: 1.25em;
+}
+
+.landing-features {
+  margin: 0.4em 0 0;
+  padding-left: 1.25em;
+}
+
+.landing-faq details {
+  margin: 0.55rem 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-elev);
+}
+
+.landing-faq summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 6px 0;
+}
+
+.landing-faq details p {
+  color: var(--muted);
+}
+
+.landing-legal {
+  margin-top: 1.8rem;
+  padding-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.landing-footer a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+.landing-footer a:first-child {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .landing-doc {
+    padding: 22px 16px 48px;
+  }
+
+  .landing-cta {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 800px) {
+  .landing-doc {
+    max-width: 52rem;
+    padding-top: 20px;
+  }
+
+  .landing-doc h1 {
+    font-size: 2rem;
+  }
+}
