@@ -16,6 +16,8 @@ const DOC_HOSTS = new Set([
   "www.ldi.nrw.de",
   "www.cloudflare.com",
   "bunny.net",
+  "opendua.org",
+  "creativecommons.org",
   "www.kuran-meali.com.tr",
   "archive.org",
   "qurancar.de",
@@ -71,7 +73,7 @@ describe("Rechtstexte", () => {
       "quran-mitlesen.intro",
       "quran-mitlesen.car",
       "quran-mitlesen.scale",
-      "nur diese zehn Schlüssel",
+      "nur diese elf Schlüssel",
       "quran-mitlesen.repeat",
       "quran-mitlesen.lang",
       "quran-mitlesen.theme",
@@ -105,8 +107,8 @@ describe("Rechtstexte", () => {
     assert.equal(text.includes("Art. 49"), false);
     assert.equal(text.includes("Diyanet"), false);
     assert.equal(text.includes("tesla-karaoke"), false);
-    assert.ok(text.includes("zehn Einträge (neun Einstellungen sowie die zuletzt gehörte Stelle)"));
-    assert.equal(text.includes("acht Einträge") || text.includes("neun Einträge"), false);
+    assert.ok(text.includes("elf Einträge (neun Einstellungen, die zuletzt gehörte Stelle und die als gekonnt gemerkten Gebetstexte)"));
+    assert.equal(text.includes("neun Einträge") || text.includes("zehn Einträge"), false);
     const keys = [...text.matchAll(/<code>(quran-mitlesen\.[a-z]+)<\/code>/g)].map((match) => match[1]);
     assert.deepEqual(keys, [
       "quran-mitlesen.offset",
@@ -119,10 +121,11 @@ describe("Rechtstexte", () => {
       "quran-mitlesen.theme",
       "quran-mitlesen.repeat",
       "quran-mitlesen.resume",
+      "quran-mitlesen.namaz",
     ]);
-    assert.equal(keys.length, 10);
+    assert.equal(keys.length, 11);
     const readme = read("README.md");
-    assert.ok(readme.includes("Im Browser gespeichert bleiben zehn Werte"));
+    assert.ok(readme.includes("Im Browser gespeichert bleiben elf Werte"));
     assert.equal(readme.includes("der Versatz, der Rezitator, die Übersetzung und die zuletzt gespielte Stelle"), false);
   });
 

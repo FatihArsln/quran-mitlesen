@@ -274,6 +274,7 @@ export async function buildSurahPages({ root = ROOT } = {}) {
     `${SITE}/datenschutz.html`,
     `${SITE}/quellen.html`,
     // Landingpages (von Hand gepflegt), damit sie beim Neuerzeugen nicht verloren gehen.
+    `${SITE}/namaz/`,
     `${SITE}/quran-im-tesla-hoeren/`,
     `${SITE}/listen-to-quran-in-tesla/`,
     `${SITE}/teslada-kuran-dinle/`,

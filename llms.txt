@@ -9,6 +9,7 @@ QuranCar ist ein unabhängiges, privates Projekt und steht in keiner Verbindung 
 ## Seiten
 
 - [QuranCar – Mitlesen](https://qurancar.de/): Surenliste, Rezitation, Vers- und Wortmarkierung, Vollbild, Weiterhören, Vers wiederholen
+- [Namaz lernen](https://qurancar.de/namaz/): Gebetstexte (Sübhaneke, Ettehiyyatü, Salli, Barik, Rabbena, Kunut) und kurze Suren hören, mitlesen und auswendig lernen
 - [Quran im Tesla hören](https://qurancar.de/quran-im-tesla-hoeren/): Kurzanleitung, Funktionsumfang und Hinweise zur Nutzung im Autobrowser
 - [Listen to the Quran in a Tesla](https://qurancar.de/listen-to-quran-in-tesla/): English guide for using QuranCar in the car browser
 - [Tesla'da Kur'an dinle](https://qurancar.de/teslada-kuran-dinle/): Tesla tarayıcısında QuranCar kullanımı için Türkçe anlatım

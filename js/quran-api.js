@@ -15,7 +15,7 @@ function translationMap(list) {
 function normalizeVerse(verse) {
   const words = (verse.words || [])
     .filter((word) => word.char_type_name === "word")
-    .map((word) => ({ text: word.text_uthmani || word.text || "" }));
+    .map((word) => ({ text: word.text_uthmani || word.text || "", translit: word.transliteration?.text || "" }));
   const audio = Array.isArray(verse.audio) ? verse.audio[0] || {} : verse.audio || {};
   return {
     key: verse.verse_key,
@@ -62,4 +62,22 @@ export async function fetchSurahRecitation(chapter, reciterId, options = {}) {
     page += 1;
   }
   return verses;
+}
+
+/** Ein einzelner Vers, z. B. „14:41“ (Rabbenağfirlî). */
+export async function fetchVerseRecitation(key, reciterId, options = {}) {
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const params = new URLSearchParams({
+    words: "true",
+    word_fields: "text_uthmani",
+    translations: String(TRANSLATION_BUBENHEIM),
+    audio: String(reciterId),
+  });
+  const response = await fetchImpl(`${API}/verses/by_key/${key}?${params}`, { headers: { Accept: "application/json" } });
+  if (!response.ok) {
+    const error = new Error("quran-http");
+    error.code = response.status === 429 ? "rate" : "http";
+    throw error;
+  }
+  return normalizeVerse((await response.json()).verse);
 }

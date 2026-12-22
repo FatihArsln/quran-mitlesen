@@ -1,0 +1,139 @@
+/* Namaz lernen: Ablauf links als Leiste, Text groß in der Mitte, Lernhilfen unten. */
+
+body.namaz a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+#namaz-title:focus { outline: none; }
+
+.namaz-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-right: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 700;
+}
+.namaz-brand { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--accent-text); }
+#list-toggle { display: none; margin-left: auto; min-height: 48px; }
+
+.namaz-layout { gap: 20px; padding: 4px 22px 8px; }
+
+.namaz-rail { width: 370px; flex: none; min-height: 0; display: flex; flex-direction: column; }
+.namaz-progress { margin: 0 0 8px; padding-left: 46px; color: var(--muted); font-size: 0.85rem; }
+.namaz-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--scrollbar, #3a3428) transparent; padding: 0 6px 16px 3px; }
+.namaz-group + .namaz-group { margin-top: 26px; }
+.namaz-group-title { margin: 0 0 6px; padding-left: 43px; font-size: 1rem; font-weight: 800; }
+.namaz-items { list-style: none; margin: 0; padding: 0; position: relative; }
+
+/* Der Ablauf im Gebet als durchgehende Linie; nur dort, wo die Reihenfolge zählt. */
+.is-order .namaz-items::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 30px;
+  bottom: 30px;
+  width: 2px;
+  background: rgba(240, 193, 74, 0.35);
+}
+
+.namaz-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 12px 6px 8px;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+.namaz-item[aria-current="true"] { background: var(--gold-dim); border-color: rgba(240, 193, 74, 0.45); }
+.namaz-item:focus-visible { outline-offset: -3px; }
+.namaz-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: var(--bg);
+}
+.namaz-dot.is-known { background: var(--gold); color: #14110a; }
+.namaz-dot .icon { width: 16px; height: 16px; }
+.namaz-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.namaz-item-name { font-weight: 700; overflow-wrap: anywhere; }
+.namaz-item-when { color: var(--muted); font-size: 0.8rem; }
+.namaz-item-ar { flex: none; max-width: 40%; font-family: var(--arabic); font-size: 1.35rem; line-height: 1.4; color: var(--muted); }
+.namaz-item[aria-current="true"] .namaz-item-ar { color: var(--accent-text); }
+
+.namaz-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.namaz-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--scrollbar, #3a3428) transparent; padding: 0 8px 20px; }
+.namaz-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 4px 8px 12px; }
+.namaz-head h2 { margin: 0; font-size: 1.7rem; line-height: 1.2; font-weight: 800; }
+.namaz-when { margin: 4px 0 0; color: var(--muted); }
+#namaz-known { flex: none; min-height: 52px; }
+.namaz .status { margin: 0 8px; }
+.namaz-note { margin: 0 8px 12px; padding: 12px 16px; border: 1px solid rgba(240, 193, 74, 0.45); border-radius: 12px; color: var(--note); font-size: 0.95rem; line-height: 1.45; }
+
+.namaz-lines { list-style: none; margin: 0; padding: 0; }
+.namaz-line {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+  padding: 14px 64px 18px;
+  border-color: transparent;
+  background: transparent;
+  text-align: center;
+  user-select: text;
+}
+.namaz-line:focus-visible { outline-offset: -3px; }
+.namaz-line.is-active { background: var(--gold-dim); }
+.namaz-line.is-waiting { background: transparent; border: 2px dashed var(--gold); }
+.namaz-ar { font-family: var(--arabic); font-size: clamp(2.1rem, calc(3.4vw * var(--text-scale, 1)), 3.6rem); line-height: 1.75; }
+.namaz-reading { font-size: 1.25rem; line-height: 1.4; font-weight: 700; color: var(--accent-text); }
+.namaz-meaning { max-width: 44rem; color: var(--muted); font-size: 1.05rem; line-height: 1.45; }
+.namaz-round { position: absolute; top: 12px; right: 14px; color: var(--accent-text); font-weight: 800; font-size: 0.9rem; }
+
+/* Verdecken: erst nur Arabisch, dann alles; Antippen deckt die Zeile auf. */
+.namaz-lines[data-hide="arabic"] .namaz-line:not(.is-revealed) :is(.namaz-reading, .namaz-meaning) { visibility: hidden; }
+.namaz-lines[data-hide="blur"] .namaz-line:not(.is-revealed) :is(.namaz-ar, .namaz-reading) { filter: blur(14px); user-select: none; }
+
+.namaz-credit { margin: 14px 8px 0; color: var(--muted); font-size: 0.8rem; line-height: 1.5; text-align: center; }
+.namaz-credit + .namaz-credit { margin-top: 4px; }
+.namaz-credit a { color: var(--accent-text); }
+
+.namaz-dock { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 4px; border-top: 1px solid var(--line); }
+.namaz-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.namaz-options button { min-height: 60px; font-size: 0.92rem; padding: 0 14px; }
+.namaz-transport { display: flex; gap: 8px; flex: none; }
+.namaz-transport button { display: grid; place-items: center; min-width: var(--hit); }
+
+@media (prefers-reduced-motion: reduce) {
+  .namaz-scroll { scroll-behavior: auto; }
+}
+
+@media (max-width: 1280px) {
+  .namaz-layout { padding: 4px 12px 4px; gap: 14px; }
+  .namaz-rail { width: 330px; }
+  .namaz-options button { min-height: 52px; padding: 0 12px; }
+}
+
+/* Handy: Übersicht oder Text, nie beides. */
+@media (max-width: 900px) {
+  #list-toggle { display: block; }
+  .namaz-rail { display: none; width: auto; flex: 1; }
+  body.is-list-open .namaz-rail { display: flex; }
+  body.is-list-open .namaz-main { display: none; }
+  .namaz-line { padding: 14px 8px 18px; }
+  .namaz-round { top: 4px; }
+  .namaz-head h2 { font-size: 1.4rem; }
+  .namaz-dock { flex-direction: column-reverse; align-items: stretch; }
+  .namaz-options { display: grid; grid-template-columns: 1fr 1fr; }
+  .namaz-transport .play-button { flex: 1; }
+}
