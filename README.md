@@ -4,7 +4,7 @@ Statische Seite für den Browser im Auto (großes Querformat, Touch, Chromium). 
 
 **Adresse:** https://qurancar.de/
 
-Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften liegen im Repository (SIL Open Font License, `fonts/OFL-Manrope.txt` und `fonts/OFL-ScheherazadeNew.txt`). Die Seite spricht nur mit Quran.com: Texte und Wortzeiten über `api.quran.com`, Audio je nach Rezitator über `verses.quran.com` oder `mirrors.quranicaudio.com`. Audiodateien von anderen Hosts werden nicht abgespielt. Eine Content-Security-Policy steht als Meta-Tag in jeder HTML-Seite.
+Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften liegen im Repository (SIL Open Font License, `fonts/OFL-Manrope.txt` und `fonts/OFL-ScheherazadeNew.txt`). Die Seite spricht nur mit Quran.com und, auf „Namaz lernen“, mit `audio.opendua.org` (Aufnahmen CC BY 4.0, siehe `quellen.html`): Texte und Wortzeiten über `api.quran.com`, Audio je nach Rezitator über `verses.quran.com` oder `mirrors.quranicaudio.com`. Audiodateien von anderen Hosts werden nicht abgespielt. Eine Content-Security-Policy steht als Meta-Tag in jeder HTML-Seite.
 
 ## Im Auto
 
@@ -38,7 +38,7 @@ Alle 114 Suren mit arabischem, türkischem und deutschem Namen. Rezitator wähle
 
 Zusätzlich gibt es unter [Suren](sure/) eine crawlbare Seite je Sure mit Namen und der gemeinfreien türkischen Übersetzung (Elmalılı) im HTML. Arabischer Text und deutsche Übersetzung stehen absichtlich nicht in diesen Dateien und nicht im Repository (Quran Foundation Developer Terms: kein Build-Time-Bundle / keine Redistribution in öffentlichen Repos); sie erscheinen nur im Mitlesen über die Quran.com API. Von den Suren-Seiten führt `?sure=<Nummer>` zurück in den Mitlese-Modus.
 
-Unten, und im Vollbild ausgeblendet: [Suren](sure/), [Im Tesla](quran-im-tesla-hoeren/), [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Der Tesla-Link folgt der Oberflächensprache und führt auf [Quran im Tesla hören](quran-im-tesla-hoeren/), [Listen to the Quran in a Tesla](listen-to-quran-in-tesla/) oder [Tesla'da Kur'an dinle](teslada-kuran-dinle/). Im Browser gespeichert bleiben zehn Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung, Wiederholungszahl und die zuletzt gespielte Stelle.
+Unten, und im Vollbild ausgeblendet: [Suren](sure/), [Im Tesla](quran-im-tesla-hoeren/), [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html). Der Tesla-Link folgt der Oberflächensprache und führt auf [Quran im Tesla hören](quran-im-tesla-hoeren/), [Listen to the Quran in a Tesla](listen-to-quran-in-tesla/) oder [Tesla'da Kur'an dinle](teslada-kuran-dinle/). Im Browser gespeichert bleiben elf Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung, Wiederholungszahl, die zuletzt gespielte Stelle und die gekonnten Gebetstexte.
 
 ## Entwicklung
 

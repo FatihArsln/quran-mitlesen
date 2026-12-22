@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#090a0e" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Namaz lernen: Sübhaneke, Ettehiyyatü, Salli, Barik, Rabbena und kurze Suren hören, mitlesen, wiederholen und auswendig lernen. Kostenlos." />
+    <link rel="canonical" href="https://qurancar.de/namaz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="QuranCar" />
+    <meta property="og:title" content="Namaz lernen: Gebetstexte hören und mitlesen · QuranCar" />
+    <meta property="og:description" content="Sübhaneke, Ettehiyyatü, Salli, Barik, Rabbena und kurze Suren hören, mitlesen und auswendig lernen. Kostenlos und ohne Werbung." />
+    <meta property="og:url" content="https://qurancar.de/namaz/" />
+    <meta property="og:image" content="https://qurancar.de/og-qurancar.jpg" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com https://audio.opendua.org; base-uri 'self'; object-src 'none'; form-action 'none'"
+    />
+    <title>Namaz lernen: Gebetstexte hören, mitlesen · QuranCar</title>
+    <link rel="stylesheet" href="../css/app.css" />
+    <link rel="stylesheet" href="../css/namaz.css" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+  </head>
+  <body class="namaz">
+    <header class="topbar namaz-topbar">
+      <a class="namaz-back" href="../"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="namaz.back">Quran</span></a>
+      <h1 class="namaz-brand" data-i18n="namaz.title">Namaz lernen</h1>
+      <button type="button" id="list-toggle" aria-expanded="false" aria-controls="namaz-rail" data-i18n="namaz.list">Übersicht</button>
+    </header>
+
+    <main class="namaz-layout">
+      <nav class="namaz-rail" id="namaz-rail" aria-label="Übersicht" data-i18n-aria="namaz.list">
+        <p id="namaz-progress" class="namaz-progress"></p>
+        <div id="namaz-list" class="namaz-list"></div>
+      </nav>
+
+      <section class="namaz-main" aria-labelledby="namaz-title">
+        <div class="namaz-scroll">
+          <div class="namaz-head">
+            <div>
+              <h2 id="namaz-title" tabindex="-1"></h2>
+              <p id="namaz-when" class="namaz-when"></p>
+            </div>
+            <button type="button" id="namaz-known" aria-pressed="false"></button>
+          </div>
+          <p id="status" class="status is-empty" role="status"></p>
+          <p id="no-audio" class="namaz-note" data-i18n="namaz.noAudio" hidden></p>
+          <ol id="namaz-lines" class="namaz-lines" data-hide="show"></ol>
+          <p id="credit-dua" class="namaz-credit" hidden><span data-i18n="namaz.creditDua">Rezitation: Muhammad Jumah für OpenDua, abschnittsweise wiedergegeben.</span> <a href="https://opendua.org/licence/audio" rel="noopener">OpenDua</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a></p>
+          <p id="credit-quran" class="namaz-credit" data-i18n="namaz.creditQuran" hidden></p>
+          <p class="namaz-credit" data-i18n="namaz.teacher"></p>
+        </div>
+
+        <div class="namaz-dock">
+          <div class="namaz-options" role="group" aria-label="Lernhilfen" data-i18n-aria="namaz.options">
+            <button type="button" id="opt-repeat" aria-pressed="false"></button>
+            <button type="button" id="opt-echo" aria-pressed="false"></button>
+            <button type="button" id="opt-speed" aria-pressed="false"></button>
+            <button type="button" id="opt-hide" aria-pressed="false"></button>
+          </div>
+          <div class="namaz-transport">
+            <button type="button" id="namaz-prev" aria-label="Zurück" data-i18n-aria="namaz.prev"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" id="namaz-play" class="primary play-button" aria-label="Abspielen" data-state="play" disabled><svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+            <button type="button" id="namaz-next" aria-label="Weiter" data-i18n-aria="namaz.next"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a href="../impressum.html" data-i18n="app.imprint">Impressum</a>
+      <a href="../datenschutz.html" data-i18n="app.privacy">Datenschutz</a>
+      <a href="../quellen.html" data-i18n="app.sources">Quellen</a>
+    </footer>
+
+    <template id="icon-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
+    <noscript><p class="status is-error">Diese Seite braucht JavaScript.</p></noscript>
+    <script type="module" src="../js/namaz.js"></script>
+  </body>
+</html>

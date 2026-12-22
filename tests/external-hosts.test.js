@@ -4,13 +4,17 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 const root = path.resolve(import.meta.dirname, "..");
-const SCAN = ["index.html", "css", "js", "sure", "quran-im-tesla-hoeren", "listen-to-quran-in-tesla", "teslada-kuran-dinle"];
+const SCAN = ["index.html", "namaz", "css", "js", "sure", "quran-im-tesla-hoeren", "listen-to-quran-in-tesla", "teslada-kuran-dinle"];
 const SCRIPTS = "scripts";
 const ALLOWED = new Set([
   "api.quran.com",
   "verses.quran.com",
   "mirrors.quranicaudio.com",
   "qurancar.de",
+  // Namaz lernen: Aufnahmen (CC BY 4.0) sowie Links zu Quelle und Lizenz.
+  "audio.opendua.org",
+  "opendua.org",
+  "creativecommons.org",
   // Nur Kennung des JSON-LD-Vokabulars in index.html; wird nie abgerufen.
   "schema.org",
 ]);
@@ -54,7 +58,7 @@ function hostHits(relative, allowed) {
 }
 
 describe("Keine fremden Hosts", () => {
-  it("lässt in der Seite nur Quran.com zu", () => {
+  it("lässt nur Quran.com und OpenDua zu", () => {
     const hits = SCAN.flatMap((relative) => hostHits(relative, ALLOWED));
     assert.deepEqual(hits, []);
   });
