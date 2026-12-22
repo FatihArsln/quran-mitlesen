@@ -171,6 +171,7 @@ describe("Rechtstexte", () => {
     assert.match(index, /href="\.\/impressum\.html"/);
     assert.match(index, /href="\.\/datenschutz\.html"/);
     assert.match(index, /href="\.\/quellen\.html"/);
+    assert.match(index, /href="\.\/nutzungsbedingungen\.html"/);
     assert.match(index, /href="\.\/sure\/"/);
     assert.equal(fs.existsSync(path.join(root, "favicon.ico")), true);
     assert.equal(fs.existsSync(path.join(root, "og-qurancar.jpg")), true);
@@ -179,8 +180,9 @@ describe("Rechtstexte", () => {
       "impressum.html": "https://qurancar.de/impressum.html",
       "datenschutz.html": "https://qurancar.de/datenschutz.html",
       "quellen.html": "https://qurancar.de/quellen.html",
+      "nutzungsbedingungen.html": "https://qurancar.de/nutzungsbedingungen.html",
     };
-    for (const name of ["index.html", "impressum.html", "datenschutz.html", "quellen.html"]) {
+    for (const name of ["index.html", "impressum.html", "datenschutz.html", "quellen.html", "nutzungsbedingungen.html"]) {
       const text = read(name);
       assert.match(text, /rel="icon" href="\.\/favicon\.ico"/);
       assert.match(text, /<meta name="referrer" content="no-referrer" \/>/);
@@ -194,7 +196,7 @@ describe("Rechtstexte", () => {
     const sitemap = read("sitemap.xml");
     for (const href of Object.values(canonical)) assert.ok(sitemap.includes(`<loc>${href}</loc>`), href);
     assert.ok(sitemap.includes("<loc>https://qurancar.de/sure/</loc>"));
-    for (const name of ["impressum.html", "datenschutz.html", "quellen.html", "index.html"]) {
+    for (const name of ["impressum.html", "datenschutz.html", "quellen.html", "nutzungsbedingungen.html", "index.html"]) {
       const text = read(name);
       assert.ok(text.includes(CSP), `${name} CSP`);
       assert.equal(text.includes("unsafe-inline"), false, name);
