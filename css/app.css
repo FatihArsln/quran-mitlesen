@@ -519,8 +519,9 @@ main {
 
 .site-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 18px;
+  gap: 0 18px;
   flex: none;
   padding: 2px 12px 8px;
   font-size: 0.75rem;
