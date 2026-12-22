@@ -312,8 +312,8 @@ const TEXT = {
     "mail.delete": "(Feel free to delete these two lines.)",
   },
   tr: {
-    "app.namaz": "Namaz öğren",
-    "namaz.title": "Namaz öğren",
+    "app.namaz": "Namazı öğren",
+    "namaz.title": "Namazı öğren",
     "namaz.back": "Kur'an",
     "namaz.list": "Liste",
     "namaz.groupOrder": "Namazdaki sırası",
