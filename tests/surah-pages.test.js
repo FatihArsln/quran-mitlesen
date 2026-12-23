@@ -47,6 +47,7 @@ describe("Statische Suren-Seiten", () => {
     assert.ok(index.includes(`<link rel="canonical" href="${SURAH_INDEX_CANONICAL}" />`));
     assert.ok(index.includes(`<meta property="og:image" content="${OG_IMAGE_CANONICAL}" />`));
     assert.ok(index.includes('name="twitter:card" content="summary_large_image"'));
+    assert.ok(index.includes('href="../nutzungsbedingungen.html">Nutzung</a>'));
     assert.equal(/<script\b/i.test(index), false);
     assert.match(index, /<h1>Alle Suren<\/h1>/);
     for (const surah of SURAHS) {
@@ -60,6 +61,7 @@ describe("Statische Suren-Seiten", () => {
     assert.ok(yasin.includes("Yâsîn"));
     assert.match(yasin, /<h1>Sure Ya-Sin/);
     assert.ok(yasin.includes('href="../index.html?sure=36"'));
+    assert.ok(yasin.includes('href="../nutzungsbedingungen.html">Nutzung</a>'));
     assert.ok(yasin.includes("Elmalılı"));
     assert.ok(yasin.includes("gemeinfrei") || yasin.includes("Gemeinfrei"));
     assert.ok(yasin.includes("Quran data provided by Quran Foundation"));
@@ -101,6 +103,16 @@ describe("Statische Suren-Seiten", () => {
     assert.equal(script.includes("TRANSLATION_ID"), false);
     assert.equal(/fetchJson|fetchSurahBundle/.test(script), false);
     assert.ok(script.includes("tr-elmalili"));
+    assert.ok(script.includes("nutzungsbedingungen.html"));
+    assert.ok(script.includes("quran-im-auto-hoeren"));
+    assert.equal(script.includes("quran-im-tesla-hoeren"), false);
+  });
+
+  it("verlinkt Nutzung auf allen Surenseiten", () => {
+    for (const surah of SURAHS) {
+      const html = read(`sure/${surahPageFile(surah)}`);
+      assert.ok(html.includes('href="../nutzungsbedingungen.html">Nutzung</a>'), surah.id);
+    }
   });
 
   it("dunkelt Suren-Seiten nicht mit der Mitlesen-Opacity ab", () => {

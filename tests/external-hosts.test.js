@@ -4,7 +4,19 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 const root = path.resolve(import.meta.dirname, "..");
-const SCAN = ["index.html", "namaz", "css", "js", "sure", "quran-im-tesla-hoeren", "listen-to-quran-in-tesla", "teslada-kuran-dinle"];
+const SCAN = [
+  "index.html",
+  "namaz",
+  "css",
+  "js",
+  "sure",
+  "quran-im-auto-hoeren",
+  "listen-to-quran-in-car",
+  "arabada-kuran-dinle",
+  "quran-im-tesla-hoeren",
+  "listen-to-quran-in-tesla",
+  "teslada-kuran-dinle",
+];
 const SCRIPTS = "scripts";
 const ALLOWED = new Set([
   "api.quran.com",

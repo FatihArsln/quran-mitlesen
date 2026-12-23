@@ -154,6 +154,9 @@ describe("Rechtstexte", () => {
       "api.quran.com",
       "verses.quran.com",
       "mirrors.quranicaudio.com",
+      "og-qurancar.jpg",
+      "Eigenentwicklung / selbst erstellte Vorschaugrafik für QuranCar",
+      "ohne fremde Logos oder Stock-Material",
     ]) {
       assert.ok(text.includes(needle), needle);
     }
