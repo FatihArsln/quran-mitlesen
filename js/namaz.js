@@ -5,6 +5,7 @@ import { indexElmalili, loadElmaliliSurah } from "./elmalili.js";
 import { STORE_PREFIX } from "./preferences.js";
 import { SURAHS } from "./surahs.js";
 import { applyScale, applyTheme } from "./intro.js";
+import { keepAwake } from "./wakelock.js";
 import { detectLang, getLang, langById, setLang, t } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -374,6 +375,7 @@ function updateControls() {
   const play = $("namaz-play");
   play.disabled = !ready;
   play.dataset.state = state.playing ? "pause" : "play";
+  keepAwake(state.playing);
   play.setAttribute("aria-label", t(state.playing ? "app.pause" : "app.play"));
   $("namaz-prev").disabled = position <= 0;
   $("namaz-next").disabled = position >= ITEMS.length - 1;
