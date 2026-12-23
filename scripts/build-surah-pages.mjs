@@ -161,6 +161,7 @@ function renderSurahPage(surah, elmalili) {
         <a href="../quellen.html">Quellen</a>
         <a href="../impressum.html">Impressum</a>
         <a href="../datenschutz.html">Datenschutz</a>
+        <a href="../nutzungsbedingungen.html">Nutzung</a>
       </nav>
       <header class="surah-header">
         <p class="surah-kicker">Sure ${surah.id}</p>
@@ -218,6 +219,7 @@ function renderIndexPage() {
         <a href="../quellen.html">Quellen</a>
         <a href="../impressum.html">Impressum</a>
         <a href="../datenschutz.html">Datenschutz</a>
+        <a href="../nutzungsbedingungen.html">Nutzung</a>
       </nav>
       <h1>Alle Suren</h1>
       <p>
@@ -276,9 +278,9 @@ export async function buildSurahPages({ root = ROOT } = {}) {
     `${SITE}/nutzungsbedingungen.html`,
     // Landingpages (von Hand gepflegt), damit sie beim Neuerzeugen nicht verloren gehen.
     `${SITE}/namaz/`,
-    `${SITE}/quran-im-tesla-hoeren/`,
-    `${SITE}/listen-to-quran-in-tesla/`,
-    `${SITE}/teslada-kuran-dinle/`,
+    `${SITE}/quran-im-auto-hoeren/`,
+    `${SITE}/listen-to-quran-in-car/`,
+    `${SITE}/arabada-kuran-dinle/`,
     SURAH_INDEX_CANONICAL,
     ...SURAHS.map((surah) => surahCanonicalUrl(surah)),
   ];
