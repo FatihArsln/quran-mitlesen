@@ -137,3 +137,27 @@ body.namaz a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3p
   .namaz-options { display: grid; grid-template-columns: 1fr 1fr; }
   .namaz-transport .play-button { flex: 1; }
 }
+
+/* Handy: Bedienung flacher, damit mehr Text zu sehen ist */
+@media (max-width: 700px), (max-height: 500px) and (max-width: 1100px) {
+  .namaz-topbar { flex-wrap: nowrap; padding: calc(4px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 2px calc(12px + env(safe-area-inset-left)); }
+  .namaz-layout { padding: 2px calc(12px + env(safe-area-inset-right)) 2px calc(12px + env(safe-area-inset-left)); }
+  .namaz-back { padding-right: 4px; }
+  .namaz-brand { font-size: 1.05rem; white-space: nowrap; }
+  body.is-list-open #list-toggle { display: none; }
+  .namaz-ar { font-size: 2.1rem; line-height: 1.7; }
+  .namaz-reading { font-size: 1.12rem; }
+  .namaz-meaning { font-size: 1rem; }
+  .namaz-dock { padding: 8px 0 2px; gap: 8px; }
+  .namaz-options button { min-height: 46px; padding: 4px 8px; font-size: 0.86rem; line-height: 1.2; }
+}
+
+/* Handy quer: Text links, Bedienung rechts daneben */
+@media (max-height: 500px) and (min-width: 560px) and (max-width: 1100px) {
+  .namaz-main { flex-direction: row; gap: 14px; }
+  .namaz-scroll { min-width: 0; }
+  .namaz-dock { width: 250px; flex-direction: column-reverse; justify-content: flex-end; align-items: stretch; padding: 4px 0 4px 14px; border-top: 0; border-left: 1px solid var(--line); overflow-y: auto; }
+  .namaz-options { display: grid; grid-template-columns: 1fr 1fr; }
+  .namaz-transport .play-button { flex: 1; min-width: 0; }
+  .namaz-head h2 { font-size: 1.25rem; }
+}

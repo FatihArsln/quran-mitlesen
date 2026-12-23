@@ -1,3 +1,4 @@
+import { keepAwake } from "./wakelock.js";
 import { findActiveWordRange, isAllowedAudioUrl } from "./quran-timing.js";
 import { foldTurkish } from "./fold.js";
 import { fetchSurahRecitation } from "./quran-api.js";
@@ -76,9 +77,28 @@ function setOffset(next) {
   $("quran-stage").dataset.activeIndex = "";
 }
 
+/** Abstand vom Anfang des Textfelds, unabhängig davon, wie das Element verschachtelt ist. */
+function topInStage(stage, element) {
+  return element.getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop;
+}
+
+function isTallerThanStage(stage, element) {
+  return element.clientHeight > stage.clientHeight * 0.9;
+}
+
 function centerInStage(stage, element, behavior) {
-  const top = element.offsetTop - stage.clientHeight / 2 + element.clientHeight / 2;
+  const top = isTallerThanStage(stage, element)
+    ? topInStage(stage, element) - stage.clientHeight * 0.1
+    : element.offsetTop - stage.clientHeight / 2 + element.clientHeight / 2;
   stage.scrollTo({ top: Math.max(0, top), behavior });
+}
+
+/** Lange Verse passen nicht auf den Bildschirm: mit dem gesprochenen Wort mitscrollen. */
+function followWord(stage, element, word) {
+  if (!word || !isTallerThanStage(stage, element)) return;
+  const offset = topInStage(stage, word) - stage.scrollTop;
+  if (offset > stage.clientHeight * 0.12 && offset + word.offsetHeight < stage.clientHeight * 0.75) return;
+  stage.scrollTo({ top: Math.max(0, topInStage(stage, word) - stage.clientHeight * 0.25), behavior: "smooth" });
 }
 
 function surahById(id) {
@@ -213,6 +233,7 @@ function updateQuranTransport() {
   $("quran-next").disabled = !has || state.quran.index >= state.quran.verses.length - 1;
   const playing = has && !state.quran.audio.paused && !state.quran.audio.ended;
   setPlayButton($("quran-play"), playing);
+  keepAwake(playing);
   updateFocusPauseLabel();
 }
 
@@ -361,6 +382,12 @@ function highlightQuran(forceScroll = false) {
   if (forceScroll || stage.dataset.activeIndex !== String(index)) {
     stage.dataset.activeIndex = String(index);
     if (activeEl) centerInStage(stage, activeEl, forceScroll ? "auto" : "smooth");
+  }
+  // Nur beim Wortwechsel, damit eigenes Scrollen nicht ständig überschrieben wird.
+  const wordKey = range ? `${index}:${range.from}` : "";
+  if (stage.dataset.word !== wordKey) {
+    stage.dataset.word = wordKey;
+    if (range && activeEl) followWord(stage, activeEl, activeEl.querySelectorAll(".word")[range.from]);
   }
 }
 
@@ -733,6 +760,10 @@ function bind() {
   $("surah-filter").addEventListener("input", () => {
     if ($("surah-filter").value.trim()) setSurahListOpen(true);
     renderSurahList();
+  });
+  // Handy gedreht: aktiven Vers neu in die Mitte holen.
+  window.matchMedia("(orientation: portrait)").addEventListener("change", () => {
+    $("quran-stage").dataset.activeIndex = "";
   });
   NARROW_LAYOUT.addEventListener("change", (event) => {
     if (event.matches && state.quran.chapter) setSurahListOpen(false);
