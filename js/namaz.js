@@ -29,6 +29,8 @@ const state = {
   playing: false,
   waiting: 0,
   generation: 0,
+  /** Generation, für die nach dem Laden automatisch abgespielt werden soll; 0 = keine. */
+  pendingAutoplay: 0,
   known: new Set(),
   cache: new Map(),
 };
@@ -103,7 +105,7 @@ function renderList() {
         text.append(el("span", "sr", t("namaz.known")));
       }
       button.append(dot, text, arabic);
-      button.addEventListener("click", () => openItem(item, { focus: true }));
+      button.addEventListener("click", () => openItem(item, { focus: true, autoplay: true }));
       li.append(button);
       ol.append(li);
     }
@@ -145,12 +147,62 @@ async function linesFor(item) {
   }));
 }
 
-async function openItem(item, { focus = false } = {}) {
+/**
+ * Während des Tipps audio.play() anstoßen, damit Safari/Autobrowser später
+ * (nach einem await) noch abspielen dürfen. Ohne Quelle oder bei Ablehnung
+ * bleibt es beim manuellen Abspielknopf.
+ */
+function primeAudioForGesture(item) {
+  if (item.audio && isAllowedDuaUrl(item.audio)) {
+    if (audio.src !== item.audio) audio.src = item.audio;
+  }
+  if (!audio.src) return;
+  const generation = state.generation;
+  audio.muted = true;
+  let primed;
+  try {
+    primed = audio.play();
+  } catch {
+    audio.muted = false;
+    return;
+  }
+  if (!primed?.then) {
+    audio.muted = false;
+    return;
+  }
+  primed
+    .then(() => {
+      if (generation !== state.generation) {
+        audio.muted = false;
+        return;
+      }
+      if (state.playing) {
+        audio.muted = false;
+        return;
+      }
+      audio.pause();
+      audio.muted = false;
+      try {
+        audio.currentTime = 0;
+      } catch {
+        /* noch nicht seekbar */
+      }
+    })
+    .catch(() => {
+      audio.muted = false;
+    });
+}
+
+async function openItem(item, { focus = false, autoplay = false } = {}) {
   stop();
   state.item = item;
   state.index = 0;
   state.lines = [];
   const generation = ++state.generation;
+  if (autoplay && hasAudio(item)) {
+    state.pendingAutoplay = generation;
+    primeAudioForGesture(item);
+  }
   if (NARROW.matches) setListOpen(false);
   try {
     history.replaceState(null, "", `#${item.id}`);
@@ -171,8 +223,16 @@ async function openItem(item, { focus = false } = {}) {
     setStatus("");
     renderLines();
     updateControls();
+    if (state.pendingAutoplay === generation) {
+      state.pendingAutoplay = 0;
+      const first = lines.findIndex(allowed);
+      if (first >= 0) playLine(first, 1, { quiet: true });
+    }
   } catch (error) {
-    if (generation === state.generation) setStatus(t(error?.code === "rate" ? "status.rate" : "status.loadError"), "error");
+    if (generation === state.generation) {
+      state.pendingAutoplay = 0;
+      setStatus(t(error?.code === "rate" ? "status.rate" : "status.loadError"), "error");
+    }
   }
 }
 
@@ -226,10 +286,11 @@ function stop() {
   clearTimeout(state.waiting);
   state.waiting = 0;
   state.playing = false;
+  state.pendingAutoplay = 0;
   audio.pause();
 }
 
-function playLine(index, round = 1) {
+function playLine(index, round = 1, { quiet = false } = {}) {
   const line = state.lines[index];
   if (!allowed(line)) return;
   clearTimeout(state.waiting);
@@ -238,6 +299,7 @@ function playLine(index, round = 1) {
   state.round = round;
   state.playing = true;
   setStatus("");
+  audio.muted = false;
   if (audio.src !== line.url) audio.src = line.url;
   const start = line.from || 0;
   // Schließt die Zeile direkt an, läuft die Aufnahme ohne Sprung weiter.
@@ -248,7 +310,7 @@ function playLine(index, round = 1) {
   audio.play().catch((error) => {
     if (error?.name === "AbortError" || generation !== state.generation) return;
     stop();
-    setStatus(t("status.blocked"), "error");
+    if (!quiet) setStatus(t("status.blocked"), "error");
     updateControls();
   });
   paint(true);
