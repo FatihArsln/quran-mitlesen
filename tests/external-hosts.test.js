@@ -22,7 +22,7 @@ const ALLOWED = new Set([
   "api.quran.com",
   "verses.quran.com",
   "mirrors.quranicaudio.com",
-  "qurancar.de",
+  "qurancar.com",
   // Namaz lernen: Aufnahmen (CC BY 4.0) sowie Links zu Quelle und Lizenz.
   "audio.opendua.org",
   "opendua.org",

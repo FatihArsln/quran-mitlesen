@@ -26,10 +26,10 @@ export function surahPagePath(surah) {
 }
 
 export function surahCanonicalUrl(surah) {
-  return `https://qurancar.de/${surahPagePath(surah)}`;
+  return `https://qurancar.com/${surahPagePath(surah)}`;
 }
 
 export const SURAH_INDEX_PATH = "sure/index.html";
-export const SURAH_INDEX_CANONICAL = "https://qurancar.de/sure/";
+export const SURAH_INDEX_CANONICAL = "https://qurancar.com/sure/";
 export const OG_IMAGE_PATH = "og-qurancar.jpg";
-export const OG_IMAGE_CANONICAL = "https://qurancar.de/og-qurancar.jpg";
+export const OG_IMAGE_CANONICAL = "https://qurancar.com/og-qurancar.jpg";

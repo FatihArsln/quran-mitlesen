@@ -2,13 +2,13 @@
 
 Statische Seite für den Browser im Auto (großes Querformat, Touch, Chromium). Eine Sure wird mitgelesen: der aktuelle Vers steht in der Mitte, das aktuelle Wort wird markiert.
 
-**Adresse:** https://qurancar.de/
+**Adresse:** https://qurancar.com/
 
 Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften liegen im Repository (SIL Open Font License, `fonts/OFL-Manrope.txt` und `fonts/OFL-ScheherazadeNew.txt`). Die Seite spricht nur mit Quran.com und, auf „Namaz lernen“, mit `audio.opendua.org` (Aufnahmen CC BY 4.0, siehe `quellen.html`): Texte und Wortzeiten über `api.quran.com`, Audio je nach Rezitator über `verses.quran.com` oder `mirrors.quranicaudio.com`. Audiodateien von anderen Hosts werden nicht abgespielt. Eine Content-Security-Policy steht als Meta-Tag in jeder HTML-Seite.
 
 ## Im Auto
 
-1. Die Adresse https://qurancar.de/ im Autobrowser öffnen und als Lesezeichen speichern. Die Seite ist nur im Stand bzw. für Beifahrer gedacht.
+1. Die Adresse https://qurancar.com/ im Autobrowser öffnen und als Lesezeichen speichern. Die Seite ist nur im Stand bzw. für Beifahrer gedacht.
 2. Eine Sure suchen oder in der Liste antippen, den Rezitator wählen und **Abspielen** tippen.
 3. Die Rezitation kommt aus der Seite und hängt nicht am Parkmodus. Trotzdem aufmerksam fahren.
 

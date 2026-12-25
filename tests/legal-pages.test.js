@@ -20,7 +20,7 @@ const DOC_HOSTS = new Set([
   "creativecommons.org",
   "www.kuran-meali.com.tr",
   "archive.org",
-  "qurancar.de",
+  "qurancar.com",
 ]);
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
@@ -179,11 +179,11 @@ describe("Rechtstexte", () => {
     assert.equal(fs.existsSync(path.join(root, "favicon.ico")), true);
     assert.equal(fs.existsSync(path.join(root, "og-qurancar.jpg")), true);
     const canonical = {
-      "index.html": "https://qurancar.de/",
-      "impressum.html": "https://qurancar.de/impressum.html",
-      "datenschutz.html": "https://qurancar.de/datenschutz.html",
-      "quellen.html": "https://qurancar.de/quellen.html",
-      "nutzungsbedingungen.html": "https://qurancar.de/nutzungsbedingungen.html",
+      "index.html": "https://qurancar.com/",
+      "impressum.html": "https://qurancar.com/impressum.html",
+      "datenschutz.html": "https://qurancar.com/datenschutz.html",
+      "quellen.html": "https://qurancar.com/quellen.html",
+      "nutzungsbedingungen.html": "https://qurancar.com/nutzungsbedingungen.html",
     };
     for (const name of ["index.html", "impressum.html", "datenschutz.html", "quellen.html", "nutzungsbedingungen.html"]) {
       const text = read(name);
@@ -195,10 +195,10 @@ describe("Rechtstexte", () => {
     const robots = read("robots.txt");
     assert.match(robots, /^User-agent: \*$/m);
     assert.match(robots, /^Allow: \/$/m);
-    assert.match(robots, /^Sitemap: https:\/\/qurancar\.de\/sitemap\.xml$/m);
+    assert.match(robots, /^Sitemap: https:\/\/qurancar\.com\/sitemap\.xml$/m);
     const sitemap = read("sitemap.xml");
     for (const href of Object.values(canonical)) assert.ok(sitemap.includes(`<loc>${href}</loc>`), href);
-    assert.ok(sitemap.includes("<loc>https://qurancar.de/sure/</loc>"));
+    assert.ok(sitemap.includes("<loc>https://qurancar.com/sure/</loc>"));
     for (const name of ["impressum.html", "datenschutz.html", "quellen.html", "nutzungsbedingungen.html", "index.html"]) {
       const text = read(name);
       assert.ok(text.includes(CSP), `${name} CSP`);
