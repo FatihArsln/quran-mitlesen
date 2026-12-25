@@ -27,7 +27,7 @@ describe("Statische Suren-Seiten", () => {
     assert.equal(surahSlug("Al-Ghashiyah"), "al-ghashiyah");
     assert.equal(surahPageFile(SURAHS[35]), "36-ya-sin.html");
     assert.equal(surahPagePath(1), "sure/1-al-fatihah.html");
-    assert.equal(surahCanonicalUrl(SURAHS[0]), "https://qurancar.de/sure/1-al-fatihah.html");
+    assert.equal(surahCanonicalUrl(SURAHS[0]), "https://qurancar.com/sure/1-al-fatihah.html");
   });
 
   it("legt Index und 114 Suren an, ohne Quran-Foundation-Verscache", () => {

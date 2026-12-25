@@ -1,6 +1,6 @@
 # QuranCar
 
-> QuranCar (https://qurancar.de) ist eine kostenlose Webseite ohne Werbung und ohne Anmeldung, mit der man den Quran im Browser des Autos hören und groß mitlesen kann: Die Rezitation läuft, Vers und Wort werden markiert, auf Wunsch mit deutscher oder türkischer Übersetzung. Sie ist für große Touchscreens im Auto gemacht und funktioniert auch auf Handy und Tablet. Bedienung bitte nur im Stand oder durch Beifahrer.
+> QuranCar (https://qurancar.com) ist eine kostenlose Webseite ohne Werbung und ohne Anmeldung, mit der man den Quran im Browser des Autos hören und groß mitlesen kann: Die Rezitation läuft, Vers und Wort werden markiert, auf Wunsch mit deutscher oder türkischer Übersetzung. Sie ist für große Touchscreens im Auto gemacht und funktioniert auch auf Handy und Tablet. Bedienung bitte nur im Stand oder durch Beifahrer.
 
 QuranCar is a free, ad-free website for listening to the Quran in the car and reading along in large text, with word highlighting and an optional German or Turkish translation. Interface languages: German, English, Turkish.
 
@@ -8,15 +8,15 @@ QuranCar ist ein unabhängiges, privates Projekt und steht in keiner Verbindung 
 
 ## Seiten
 
-- [QuranCar – Mitlesen](https://qurancar.de/): Surenliste, Rezitation, Vers- und Wortmarkierung, Vollbild, Weiterhören, Vers wiederholen
-- [Namaz lernen](https://qurancar.de/namaz/): Gebetstexte (Sübhaneke, Ettehiyyatü, Salli, Barik, Rabbena, Kunut) und kurze Suren hören, mitlesen und auswendig lernen
-- [Quran im Auto hören](https://qurancar.de/quran-im-auto-hoeren/): Kurzanleitung, Funktionsumfang und Hinweise zur Nutzung im Autobrowser
-- [Listen to the Quran in a car](https://qurancar.de/listen-to-quran-in-car/): English guide for using QuranCar in the car browser
-- [Arabada Kur'an dinle](https://qurancar.de/arabada-kuran-dinle/): Araç tarayıcısında QuranCar kullanımı için Türkçe anlatım
-- [Alle Suren](https://qurancar.de/sure/): Übersicht der 114 Suren, je eine Seite mit der türkischen Übersetzung von Elmalılı
-- [Quellen](https://qurancar.de/quellen.html): Herkunft von Qurantext, Übersetzungen, Rezitationen und Schriften
-- [Impressum](https://qurancar.de/impressum.html)
-- [Datenschutz](https://qurancar.de/datenschutz.html)
+- [QuranCar – Mitlesen](https://qurancar.com/): Surenliste, Rezitation, Vers- und Wortmarkierung, Vollbild, Weiterhören, Vers wiederholen
+- [Namaz lernen](https://qurancar.com/namaz/): Gebetstexte (Sübhaneke, Ettehiyyatü, Salli, Barik, Rabbena, Kunut) und kurze Suren hören, mitlesen und auswendig lernen
+- [Quran im Auto hören](https://qurancar.com/quran-im-auto-hoeren/): Kurzanleitung, Funktionsumfang und Hinweise zur Nutzung im Autobrowser
+- [Listen to the Quran in a car](https://qurancar.com/listen-to-quran-in-car/): English guide for using QuranCar in the car browser
+- [Arabada Kur'an dinle](https://qurancar.com/arabada-kuran-dinle/): Araç tarayıcısında QuranCar kullanımı için Türkçe anlatım
+- [Alle Suren](https://qurancar.com/sure/): Übersicht der 114 Suren, je eine Seite mit der türkischen Übersetzung von Elmalılı
+- [Quellen](https://qurancar.com/quellen.html): Herkunft von Qurantext, Übersetzungen, Rezitationen und Schriften
+- [Impressum](https://qurancar.com/impressum.html)
+- [Datenschutz](https://qurancar.com/datenschutz.html)
 
 ## Quellen
 

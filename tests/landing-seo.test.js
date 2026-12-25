@@ -6,18 +6,18 @@ import { describe, it } from "node:test";
 const root = path.resolve(import.meta.dirname, "..");
 const CSP =
   "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
-const OG_IMAGE = "https://qurancar.de/og-qurancar.jpg";
+const OG_IMAGE = "https://qurancar.com/og-qurancar.jpg";
 const HREFLANG = [
-  '<link rel="alternate" hreflang="de" href="https://qurancar.de/quran-im-auto-hoeren/" />',
-  '<link rel="alternate" hreflang="en" href="https://qurancar.de/listen-to-quran-in-car/" />',
-  '<link rel="alternate" hreflang="tr" href="https://qurancar.de/arabada-kuran-dinle/" />',
-  '<link rel="alternate" hreflang="x-default" href="https://qurancar.de/quran-im-auto-hoeren/" />',
+  '<link rel="alternate" hreflang="de" href="https://qurancar.com/quran-im-auto-hoeren/" />',
+  '<link rel="alternate" hreflang="en" href="https://qurancar.com/listen-to-quran-in-car/" />',
+  '<link rel="alternate" hreflang="tr" href="https://qurancar.com/arabada-kuran-dinle/" />',
+  '<link rel="alternate" hreflang="x-default" href="https://qurancar.com/quran-im-auto-hoeren/" />',
 ];
 
 const PAGES = [
   {
     file: "quran-im-auto-hoeren/index.html",
-    url: "https://qurancar.de/quran-im-auto-hoeren/",
+    url: "https://qurancar.com/quran-im-auto-hoeren/",
     lang: "de",
     locale: "de_DE",
     title: "Quran im Auto hören und mitlesen · QuranCar",
@@ -33,7 +33,7 @@ const PAGES = [
   },
   {
     file: "listen-to-quran-in-car/index.html",
-    url: "https://qurancar.de/listen-to-quran-in-car/",
+    url: "https://qurancar.com/listen-to-quran-in-car/",
     lang: "en",
     locale: "en_US",
     title: "Listen to and read along with the Quran in your car · QuranCar",
@@ -49,7 +49,7 @@ const PAGES = [
   },
   {
     file: "arabada-kuran-dinle/index.html",
-    url: "https://qurancar.de/arabada-kuran-dinle/",
+    url: "https://qurancar.com/arabada-kuran-dinle/",
     lang: "tr",
     locale: "tr_TR",
     title: "Arabada Kur'an dinle ve okuyarak takip et · QuranCar",
@@ -68,15 +68,15 @@ const PAGES = [
 const REDIRECTS = [
   {
     file: "quran-im-tesla-hoeren/index.html",
-    target: "https://qurancar.de/quran-im-auto-hoeren/",
+    target: "https://qurancar.com/quran-im-auto-hoeren/",
   },
   {
     file: "listen-to-quran-in-tesla/index.html",
-    target: "https://qurancar.de/listen-to-quran-in-car/",
+    target: "https://qurancar.com/listen-to-quran-in-car/",
   },
   {
     file: "teslada-kuran-dinle/index.html",
-    target: "https://qurancar.de/arabada-kuran-dinle/",
+    target: "https://qurancar.com/arabada-kuran-dinle/",
   },
 ];
 
@@ -159,7 +159,7 @@ describe("SEO-Landingpage und Link-Vorschau", () => {
   it("setzt Open Graph und Twitter Cards auf der Startseite", () => {
     const home = read("index.html");
     assertShareTags(home, {
-      url: "https://qurancar.de/",
+      url: "https://qurancar.com/",
       title: "QuranCar – Quran im Auto hören und mitlesen",
       locale: "de_DE",
     });
