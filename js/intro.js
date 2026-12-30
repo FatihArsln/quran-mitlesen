@@ -89,12 +89,13 @@ export function applyScale(id) {
 
 /**
  * Drei Arten:
- *  - "first": erster Besuch – Willkommen, Auto, Schriftgröße/Farben, Anleitung
+ *  - "first": erster Besuch – Willkommen, Auto, Schriftgröße/Farben, Anleitung.
+ *    Mit greet: false bleibt sie zu und kommt beim nächsten Besuch.
  *  - "info": Info-Knopf (i) – Willkommen und Anleitung
  *  - "settings": Zahnrad – Auto, Schriftgröße, Hell/Dunkel auf einer Seite
  * @param {{ read: (name: string) => string | null, write: (name: string, value: string) => void }} store
  */
-export function setupIntro(store, { onLangChange = () => {}, repeat = null } = {}) {
+export function setupIntro(store, { onLangChange = () => {}, repeat = null, greet = true } = {}) {
   const dialog = document.getElementById("intro");
   const body = document.getElementById("intro-body");
   const back = document.getElementById("intro-back");
@@ -359,7 +360,8 @@ export function setupIntro(store, { onLangChange = () => {}, repeat = null } = {
     if (offsetControl && offsetHome && offsetControl.parentElement !== offsetHome) offsetHome.append(offsetControl);
     dialog.hidden = true;
     document.body.classList.remove("has-intro");
-    store.write("intro", "1");
+    // Wer über einen Link kommt, kann zuerst die Einstellungen öffnen; die Einführung steht dann noch aus.
+    if (mode !== "settings") store.write("intro", "1");
     if (!store.read("scale")) store.write("scale", scale);
     if (!store.read("theme")) store.write("theme", theme);
     if (lastFocus instanceof HTMLElement) lastFocus.focus();
@@ -400,6 +402,6 @@ export function setupIntro(store, { onLangChange = () => {}, repeat = null } = {
   document.getElementById("info").addEventListener("click", () => open("info"));
   document.getElementById("settings").addEventListener("click", () => open("settings"));
 
-  if (store.read("intro") !== "1") open("first");
+  if (greet && store.read("intro") !== "1") open("first");
   return { open, close };
 }

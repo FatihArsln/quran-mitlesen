@@ -29,6 +29,8 @@ const ALLOWED = new Set([
   "creativecommons.org",
   // Nur Kennung des JSON-LD-Vokabulars in index.html; wird nie abgerufen.
   "schema.org",
+  // Teilen: reines Linkziel im Menü, wird erst geöffnet, wenn jemand „WhatsApp“ antippt.
+  "wa.me",
 ]);
 const SCRIPT_HOSTS = new Set([
   ...ALLOWED,

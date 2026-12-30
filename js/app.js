@@ -7,6 +7,7 @@ import { STORE_PREFIX, migratePreferences, translationChoice } from "./preferenc
 import { SURAHS } from "./surahs.js";
 import { DEFAULT_RECITER_ID, RECITERS } from "./reciters.js";
 import { setupIntro } from "./intro.js";
+import { parseShareQuery, shareUrl, whatsappUrl } from "./share.js";
 import { applyStaticTexts, detectLang, getLang, langById, setLang, t } from "./i18n.js";
 
 const OFFSET_LIMIT = 15;
@@ -158,6 +159,7 @@ function surahSubtitle(surah) {
 function renderChapterHeading(surah) {
   const heading = $("quran-heading");
   heading.replaceChildren();
+  $("share").hidden = !surah;
   if (!surah) {
     heading.textContent = t("app.chooseSurah");
     return;
@@ -195,10 +197,8 @@ function updateTranslationButtons() {
   $("translation-toggle").textContent = t("app.translationButton", { name: t(TRANSLATION_LABELS[state.quran.translation] || "app.trOff") });
 }
 
-/** Auswahl der Übersetzung als kleines Menü über dem Knopf. */
-function setTranslationMenuOpen(open) {
-  const menu = $("translation-menu");
-  const toggle = $("translation-toggle");
+/** Kleines Menü (Übersetzung, Teilen) über oder unter seinem Knopf. */
+function setMenuOpen(toggle, menu, open) {
   toggle.setAttribute("aria-expanded", open ? "true" : "false");
   menu.hidden = !open;
   if (!open) return;
@@ -213,7 +213,101 @@ function setTranslationMenuOpen(open) {
     menu.style.bottom = "";
     menu.style.top = `${rect.bottom + 8}px`;
   }
-  (menu.querySelector("[aria-pressed='true']") || menu.querySelector("button"))?.focus();
+  (menu.querySelector("[aria-pressed='true']") || menu.querySelector("a, button"))?.focus();
+}
+
+/** Daneben tippen oder Escape schließt das Menü. */
+function bindMenu(toggle, menu) {
+  document.addEventListener("pointerdown", (event) => {
+    if (menu.hidden || menu.contains(event.target) || toggle.contains(event.target)) return;
+    setMenuOpen(toggle, menu, false);
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    setMenuOpen(toggle, menu, false);
+    toggle.focus();
+  });
+}
+
+function setTranslationMenuOpen(open) {
+  setMenuOpen($("translation-toggle"), $("translation-menu"), open);
+}
+
+function setShareMenuOpen(open) {
+  setMenuOpen($("share"), $("share-menu"), open);
+}
+
+function shareMenuButton(label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function openShareMenu(title, items) {
+  const heading = document.createElement("p");
+  heading.className = "menu-title";
+  heading.textContent = title;
+  $("share-menu").replaceChildren(heading, ...items);
+  setShareMenuOpen(true);
+}
+
+/** Der Vers, der gerade dran ist. 1, solange die gewählte Sure noch nicht geladen ist. */
+function currentVerseNumber() {
+  const verse = state.quran.verses[state.quran.index];
+  return verse?.key.startsWith(`${state.quran.chapter}:`) ? verse.number : 1;
+}
+
+/** „Teilen“: am Anfang der Sure gleich der Link, sonst erst fragen, was gemeint ist. */
+function openShare() {
+  const surah = surahById(state.quran.chapter);
+  const verse = currentVerseNumber();
+  if (verse === 1) {
+    shareLink(surah, 1);
+    return;
+  }
+  openShareMenu(t("share.title", { name: surahName(surah) }), [
+    shareMenuButton(t("share.surah"), () => shareLink(surah, 1)),
+    shareMenuButton(t("share.fromVerse", { verse }), () => shareLink(surah, verse)),
+  ]);
+}
+
+/** Teilen-Menü des Geräts öffnen. false, wenn es keines gibt oder es ablehnt; Abbrechen zählt als erledigt. */
+async function shareWithDevice(data) {
+  if (!navigator.share) return false;
+  try {
+    await navigator.share(data);
+    return true;
+  } catch (error) {
+    return error?.name === "AbortError";
+  }
+}
+
+async function shareLink(surah, verse) {
+  const name = surahName(surah);
+  const url = shareUrl(location.href, surah.id, verse);
+  const text = t(verse > 1 ? "share.textVerse" : "share.text", { name, chapter: surah.id, verse });
+  setShareMenuOpen(false);
+  if (await shareWithDevice({ title: `${name} – QuranCar`, text, url })) {
+    setShareMenuOpen(false); // Bei einem Doppeltipp lehnt das Gerät den zweiten ab und das Menü unten ginge auf.
+    return;
+  }
+  const whatsapp = document.createElement("a");
+  whatsapp.href = whatsappUrl(`${text} ${url}`);
+  whatsapp.target = "_blank";
+  whatsapp.rel = "noopener noreferrer";
+  whatsapp.textContent = "WhatsApp";
+  const copy = shareMenuButton(t("share.copy"), async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      copy.textContent = t("share.copied");
+    } catch {
+      copy.textContent = t("share.copyFailed"); // Der Link steht zum Markieren darüber.
+    }
+  });
+  copy.setAttribute("aria-live", "polite");
+  openShareMenu(url, [whatsapp, copy]);
 }
 
 /** Abspielen/Pause als Symbol (international verständlich); Name für Screenreader bleibt. */
@@ -238,6 +332,13 @@ function updateQuranTransport() {
 }
 
 const NARROW_LAYOUT = window.matchMedia("(max-width: 1280px)");
+const PHONE_LAYOUT = window.matchMedia("(max-width: 700px)");
+
+/** „Teilen“ steht dort, wo Platz ist: am Handy neben dem Surennamen, sonst oben in der Leiste. */
+function placeShareButton() {
+  if (PHONE_LAYOUT.matches) $("quran-heading").after($("share"));
+  else $("info").before($("share"));
+}
 
 function setSurahListOpen(open) {
   $("surah-rail").classList.toggle("is-collapsed", !open);
@@ -454,19 +555,6 @@ async function selectSurah(id, { startVerse = 0 } = {}) {
 async function playSurah(id) {
   const loaded = await selectSurah(id);
   if (loaded && state.quran.chapter === id) playAyah(state.quran.index);
-}
-
-/** Deep-Link von den Suren-Seiten: ?sure=36 oder ?surah=36. */
-function chapterFromQuery() {
-  try {
-    const params = new URLSearchParams(location.search);
-    const raw = params.get("sure") ?? params.get("surah");
-    if (raw == null || raw === "") return null;
-    const id = Number(raw);
-    return surahById(id)?.id ?? null;
-  } catch {
-    return null;
-  }
 }
 
 /** Nach dem letzten Vers automatisch mit der nächsten Sure weitermachen. */
@@ -785,15 +873,15 @@ function bind() {
   $("translation-toggle").addEventListener("click", () => {
     setTranslationMenuOpen($("translation-menu").hidden);
   });
-  document.addEventListener("pointerdown", (event) => {
-    if ($("translation-menu").hidden) return;
-    if (event.target instanceof Element && event.target.closest("#translation-menu, #translation-toggle")) return;
-    setTranslationMenuOpen(false);
+  bindMenu($("translation-toggle"), $("translation-menu"));
+  $("share").addEventListener("click", () => {
+    if ($("share-menu").hidden) openShare();
+    else setShareMenuOpen(false);
   });
-  $("translation-menu").addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    setTranslationMenuOpen(false);
-    $("translation-toggle").focus();
+  bindMenu($("share"), $("share-menu"));
+  PHONE_LAYOUT.addEventListener("change", () => {
+    setShareMenuOpen(false);
+    placeShareButton();
   });
   $("quran-play").addEventListener("click", toggleQuranPlay);
   $("quran-prev").addEventListener("click", () => stepAyah(-1));
@@ -885,6 +973,7 @@ function init() {
   state.resume = parseResume(readStore("resume"));
   REPEAT_TIMES = repeatChoice(readStore("repeat"));
 
+  placeShareButton();
   fillReciters();
   renderSurahList();
   setSurahListOpen(true);
@@ -893,16 +982,17 @@ function init() {
   updateQuranTransport();
   showResume();
   bind();
+  const linked = parseShareQuery(location.search);
   setupIntro({ read: readStore, write: writeStore }, {
     onLangChange: refreshTexts,
     repeat: { choices: REPEAT_CHOICES, get: () => REPEAT_TIMES, set: setRepeatTimes },
+    greet: !linked,
   });
   updateFullscreenButton();
 
-  const linked = chapterFromQuery();
   if (linked) {
-    // Von der Suren-Seite: Sure laden, nicht automatisch abspielen.
-    selectSurah(linked);
+    // Geteilter Link oder Suren-Seite: Stelle laden, nicht automatisch abspielen.
+    selectSurah(linked.chapter, { startVerse: linked.verse });
   }
 
   setInterval(tickQuran, 100);

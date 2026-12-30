@@ -77,7 +77,7 @@ describe("Handy", () => {
           await page.locator(".surah").first().click();
           await page.waitForSelector(".ayah.active");
           assert.deepEqual(await page.evaluate(outside), [], `Mitlesen ${lang}`);
-          for (const id of ["#quran-play", "#quran-next", "#reciter", "#translation-toggle", "#surah-toggle"]) assert.equal(await page.locator(id).isVisible(), true, `${id} ${lang}`);
+          for (const id of ["#quran-play", "#quran-next", "#reciter", "#translation-toggle", "#surah-toggle", "#share"]) assert.equal(await page.locator(id).isVisible(), true, `${id} ${lang}`);
           assert.equal(await page.locator('.site-footer a[href="./impressum.html"]').isVisible(), true);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 

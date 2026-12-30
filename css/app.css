@@ -983,6 +983,26 @@ body.is-focus .focus-close .icon { width: 30px; height: 30px; }
   border-color: var(--gold);
 }
 
+/* Teilen: oben in der Leiste, am Handy neben dem Surennamen (app.js setzt den Knopf um). */
+#share { flex: none; }
+.topbar #share { margin-left: auto; }
+.topbar #share:not([hidden]) + #info { margin-left: 0; }
+#share-menu { max-width: calc(100vw - 16px); }
+#share-menu .menu-title { overflow-wrap: anywhere; }
+.menu-panel a {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding: 0 18px;
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: #14110a;
+  font-weight: 800;
+  text-decoration: none;
+}
+.menu-panel a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 1280px) { .menu-panel a { padding: 0 12px; } }
+
 /* Heller Modus */
 html[data-theme="light"] {
   color-scheme: light;
@@ -1114,7 +1134,7 @@ h2.quran-heading { margin: 0; }
 
   /* Offene Liste: darunter nur Schließen, laufende Sure und Abspielen. */
   .quran-layout.is-list-open .quran-main { padding-top: 0; }
-  .quran-layout.is-list-open :is(#reciter, #translation-toggle, #quran-prev, #quran-next) { display: none; }
+  .quran-layout.is-list-open :is(#reciter, #translation-toggle, #quran-prev, #quran-next, #share) { display: none; }
   .quran-layout.is-list-open .quran-main:has(:where(#quran-play:disabled)) { display: none; }
 
   /* offsetTop der Verse zählt ab dem Textfeld, damit der aktive Vers wirklich in der Mitte steht. */
@@ -1172,18 +1192,19 @@ h2.quran-heading { margin: 0; }
   /* Bedienung oben, Text in der Mitte, Abspielen unten beim Daumen */
   .quran-main {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "toggle heading heading"
-      "reciter reciter translation"
-      "stage stage stage"
-      "transport transport transport";
+      "toggle heading heading share"
+      "reciter reciter translation translation"
+      "stage stage stage stage"
+      "transport transport transport transport";
     gap: 8px;
   }
   .quran-toolbar { display: contents; }
   #surah-toggle { grid-area: toggle; }
   .quran-heading { grid-area: heading; }
+  #share { grid-area: share; }
   .quran-toolbar #reciter { grid-area: reciter; width: 100%; }
   #translation-toggle { grid-area: translation; font-size: 0.92rem; }
   .stage { grid-area: stage; }
@@ -1193,7 +1214,7 @@ h2.quran-heading { margin: 0; }
 
   .quran-layout.is-list-open .quran-main {
     grid-template-rows: auto;
-    grid-template-areas: "toggle heading transport";
+    grid-template-areas: "toggle heading transport transport";
   }
   .quran-layout.is-list-open .transport.compact button { min-height: var(--hit); }
 

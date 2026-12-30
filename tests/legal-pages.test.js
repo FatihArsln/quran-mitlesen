@@ -18,6 +18,7 @@ const DOC_HOSTS = new Set([
   "bunny.net",
   "opendua.org",
   "creativecommons.org",
+  "www.whatsapp.com",
   "www.kuran-meali.com.tr",
   "archive.org",
   "qurancar.de",
@@ -100,6 +101,9 @@ describe("Rechtstexte", () => {
       "§ 25 Abs. 2 Nr. 2 TDDDG",
       "E-Mail",
       "Art. 6 Abs. 1 lit. c DSGVO",
+      "wa.me",
+      "WhatsApp Ireland Limited",
+      "https://www.whatsapp.com/legal/privacy-policy-eea",
     ]) {
       assert.ok(text.includes(needle), needle);
     }

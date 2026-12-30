@@ -18,7 +18,7 @@ Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften lieg
 
 ## Erster Besuch
 
-Beim ersten Öffnen erscheint eine kurze Einführung: zuerst die Sprache der Seite (Deutsch, English, Türkçe; vorgewählt nach Browser-Sprache), dann was QuranCar ist, Auswahl des Autos, Schriftgröße (Klein bis Sehr groß) und Hell/Dunkel, danach fünf Schritte zur Bedienung. Oben öffnet das **i** die Erklärung (Willkommen und Anleitung), das **Zahnrad** die Einstellungen (Sprache, Auto, Darstellung Hell/Dunkel, Schriftgröße, Wortmarkierung/Versatz). Alle Texte stehen in `js/i18n.js`; Impressum, Datenschutz und Quellen bleiben auf Deutsch. Die Übersetzung wählt man über den Knopf **Übersetzung** (kleines Menü). Die Symbole ✕ und ↻ sind SVG-Grafiken, weil diese Zeichen in der Schrift des Tesla-Browsers fehlen und dort nur als Rechteck erscheinen.
+Beim ersten Öffnen erscheint eine kurze Einführung (nicht bei einem Link zu einer Sure, dann beim nächsten normalen Besuch): zuerst die Sprache der Seite (Deutsch, English, Türkçe; vorgewählt nach Browser-Sprache), dann was QuranCar ist, Auswahl des Autos, Schriftgröße (Klein bis Sehr groß) und Hell/Dunkel, danach fünf Schritte zur Bedienung. Oben öffnet das **i** die Erklärung (Willkommen und Anleitung), das **Zahnrad** die Einstellungen (Sprache, Auto, Darstellung Hell/Dunkel, Schriftgröße, Wortmarkierung/Versatz). Alle Texte stehen in `js/i18n.js`; Impressum, Datenschutz und Quellen bleiben auf Deutsch. Die Übersetzung wählt man über den Knopf **Übersetzung** (kleines Menü). Die Symbole ✕ und ↻ sind SVG-Grafiken, weil diese Zeichen in der Schrift des Tesla-Browsers fehlen und dort nur als Rechteck erscheinen.
 
 ## Feedback
 
@@ -31,6 +31,12 @@ Eine Sure antippen lädt sie und spielt sofort ab. Nach dem letzten Vers geht es
 Die Seite merkt sich die zuletzt gespielte Stelle (Sure und Vers) im Browser. Beim nächsten Öffnen steht oben **Weiterhören · Sure Vers**; ein Tipp lädt die Sure und spielt ab dieser Stelle.
 
 Am aktuellen Vers steht rechts oben **↻ 5×**. Antippen wiederholt diesen Vers fünfmal (Anzahl 2–10 im Zahnrad unter „Wiederholen“) (Anzeige zählt mit, z. B. „↻ 2/5“), danach geht es mit dem nächsten Vers weiter. Nochmal antippen oder einen anderen Vers wählen beendet das Wiederholen.
+
+## Teilen
+
+**Teilen** (am Handy neben dem Surennamen, sonst oben in der Leiste) erscheint, sobald eine Sure offen ist. Am Anfang der Sure geht der Link sofort an das Teilen-Menü des Geräts; mitten in der Sure fragt ein kleines Menü, ob die ganze Sure oder „Ab Vers …“ gemeint ist. Browser ohne Teilen-Menü bieten **WhatsApp** (`wa.me`, wird erst beim Antippen geöffnet) und **Link kopieren** an.
+
+Links haben die Form `?sure=36` oder `?sure=36&vers=5`. Sie zeigen immer auf die Adresse, unter der die Seite gerade läuft. Wer einen Link öffnet, landet ohne Einführung direkt an der Stelle; die Rezitation startet erst beim Antippen, weil Browser Ton ohne Antippen sperren.
 
 ## Mitlesen
 
@@ -53,6 +59,6 @@ Die Suren-Seiten unter `sure/` liegen fertig im Repository (nur Elmalılı + Sur
 npm run build:surah-pages
 ```
 
-`npm test` prüft Worttiming, türkische Surensuche, die Suren-Seiten und kopflos, dass Vollbild die Steuerung ausblendet und die Seite keine fremden Hosts anfragt. `tests/resume-repeat-browser.test.js` prüft Weiterhören, das ✕ im Vollbild und „5× wiederholen“ ohne Netz (API und Audio werden im Test ersetzt).
+`npm test` prüft Worttiming, türkische Surensuche, die Suren-Seiten und kopflos, dass Vollbild die Steuerung ausblendet und die Seite keine fremden Hosts anfragt. `tests/resume-repeat-browser.test.js` prüft Weiterhören, das ✕ im Vollbild und „5× wiederholen“ ohne Netz (API und Audio werden im Test ersetzt), `tests/share-browser.test.js` ebenso Teilen und Links zu einer Stelle.
 
 GitHub Pages wird bei einem Push auf `main` aus dem Repository-Wurzelverzeichnis veröffentlicht (`.nojekyll`, `configure-pages` mit `enablement: true`, `upload-pages-artifact`, `deploy-pages`). Repository: https://github.com/FatihArsln/quran-mitlesen
