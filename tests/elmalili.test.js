@@ -118,7 +118,7 @@ describe("Elmalılı, Originaltext", () => {
     assert.equal(index.includes("Diyanet"), false);
     assert.equal(index.includes("tr.yazir"), false);
     assert.equal(index.includes("elmalili-meal"), false);
-    const api = fs.readFileSync(path.join(root, "js", "quran-api.js"), "utf8");
+    const api = fs.readFileSync(path.join(root, "js", "quran-source.js"), "utf8");
     assert.equal(api.includes("translations: String(TRANSLATION_BUBENHEIM)"), true);
     assert.equal(api.includes("52"), false);
     const page = fs.readFileSync(path.join(root, "js", "app.js"), "utf8");

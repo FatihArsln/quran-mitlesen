@@ -12,6 +12,8 @@ const $ = (id) => document.getElementById(id);
 const REPEATS = [1, 3, 5, 10];
 const HIDE_MODES = ["show", "arabic", "blur"];
 const SPEEDS = [1, 0.75];
+/** Texte im offenen Tab höchstens 1 Tag behalten (Developer Terms der Quran Foundation). */
+const CACHE_MS = 86_400_000;
 const NARROW = window.matchMedia("(max-width: 900px)");
 
 const audio = new Audio();
@@ -129,15 +131,17 @@ async function linesFor(item) {
     const latin = getLang() === "tr" ? "okunus" : "lat";
     return item.lines.map((line) => ({ ...line, url: item.audio || null, reading: line[latin], meaning: line[getLang()] }));
   }
-  if (!state.cache.has(item.id)) {
+  let cached = state.cache.get(item.id);
+  if (!cached || Date.now() - cached.at > CACHE_MS) {
     const verses = item.verse
       ? [await fetchVerseRecitation(`${item.chapter}:${item.verse}`, TEACHING_RECITER_ID)]
       : await fetchSurahRecitation(item.chapter, TEACHING_RECITER_ID);
-    state.cache.set(item.id, verses);
+    cached = { verses, at: Date.now() };
+    state.cache.set(item.id, cached);
   }
   let meal = null;
   if (getLang() === "tr") meal = await loadElmaliliSurah(item.chapter).then(indexElmalili).catch(() => null);
-  return state.cache.get(item.id).map((verse) => ({
+  return cached.verses.map((verse) => ({
     words: verse.words.map((word) => word.text),
     reading: verse.words.map((word) => word.translit).filter(Boolean).join(" "),
     meaning: getLang() === "de" ? verse.translations.de : getLang() === "tr" ? meal?.get(verse.number)?.text || "" : "",

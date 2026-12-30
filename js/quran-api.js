@@ -1,83 +1,73 @@
-import { TRANSLATION_BUBENHEIM } from "./reciters.js";
-import { resolveRecitationUrl, stripHtml } from "./quran-timing.js";
+import { httpError, readSurah, readVerse } from "./quran-source.js";
+import { isAllowedAudioUrl } from "./quran-timing.js";
 
-const API = "https://api.quran.com/api/v4";
+/** Eigener Zwischenserver (netlify/functions/text.mjs) vor den Content APIs der Quran Foundation. */
+const TEXT_SERVER = "https://text.qurancar.com/v1";
+/** Alte, offene API. Dient als Rückfall, solange sie läuft. */
+const LEGACY_API = "https://api.quran.com/api/v4";
 
-function translationMap(list) {
-  const out = { de: "" };
-  for (const item of list || []) {
-    const text = stripHtml(item.text || "");
-    if (item.resource_id === TRANSLATION_BUBENHEIM) out.de = text;
+const TIMEOUT_MS = 6_000;
+const LEGACY_FOR_MS = 10 * 60_000;
+
+const withSafeAudio = (verse) => ({ ...verse, audioUrl: isAllowedAudioUrl(verse.audioUrl) ? verse.audioUrl : null });
+const isVerse = (verse) => Boolean(verse?.key && verse.words?.length && verse.translations);
+
+/** Getrennt erzeugbar, damit Tests Netz und Uhr ersetzen können. */
+export function createQuranApi({ fetchImpl = (...args) => globalThis.fetch(...args), now = Date.now, timeoutMs = TIMEOUT_MS } = {}) {
+  let legacyUntil = 0;
+
+  async function fromTextServer(path, signal) {
+    const controller = new AbortController();
+    const abort = () => controller.abort(signal.reason);
+    if (signal?.aborted) abort();
+    signal?.addEventListener("abort", abort);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetchImpl(`${TEXT_SERVER}${path}`, { signal: controller.signal });
+      if (!response.ok) throw httpError(response.status);
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
+    }
   }
-  return out;
-}
 
-function normalizeVerse(verse) {
-  const words = (verse.words || [])
-    .filter((word) => word.char_type_name === "word")
-    .map((word) => ({ text: word.text_uthmani || word.text || "", translit: word.transliteration?.text || "" }));
-  const audio = Array.isArray(verse.audio) ? verse.audio[0] || {} : verse.audio || {};
+  async function load(path, pick, legacy, signal) {
+    if (now() >= legacyUntil) {
+      try {
+        return pick(await fromTextServer(path, signal));
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        legacyUntil = now() + LEGACY_FOR_MS;
+      }
+    }
+    return legacy((apiPath) => fetchImpl(`${LEGACY_API}${apiPath}`, { signal, headers: { Accept: "application/json" } }));
+  }
+
   return {
-    key: verse.verse_key,
-    number: verse.verse_number,
-    words,
-    audioUrl: resolveRecitationUrl(audio.url),
-    segments: Array.isArray(audio.segments) ? audio.segments : [],
-    translations: translationMap(verse.translations),
+    /**
+     * Alle Verse einer Sure inklusive Wörter, deutscher Übersetzung und Vers-Audio.
+     * @param {number} chapter
+     * @param {number} reciterId
+     * @param {{signal?: AbortSignal}} [options]
+     */
+    fetchSurahRecitation(chapter, reciterId, { signal } = {}) {
+      const pick = ({ verses }) => {
+        if (!Array.isArray(verses) || !verses.length || !verses.every(isVerse)) throw httpError(502);
+        return verses.map(withSafeAudio);
+      };
+      return load(`/sure/${chapter}/${reciterId}`, pick, (request) => readSurah(request, chapter, reciterId), signal);
+    },
+
+    /** Ein einzelner Vers, z. B. „14:41“ (Rabbenağfirlî). */
+    fetchVerseRecitation(key, reciterId, { signal } = {}) {
+      const pick = ({ verse }) => {
+        if (!isVerse(verse)) throw httpError(502);
+        return withSafeAudio(verse);
+      };
+      return load(`/vers/${key.replace(":", "/")}/${reciterId}`, pick, (request) => readVerse(request, key, reciterId), signal);
+    },
   };
 }
 
-/**
- * Alle Verse einer Sure inklusive Wörter, deutscher Übersetzung und Vers-Audio.
- * @param {number} chapter
- * @param {number} reciterId
- * @param {{signal?: AbortSignal, fetchImpl?: typeof fetch}} [options]
- */
-export async function fetchSurahRecitation(chapter, reciterId, options = {}) {
-  const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const verses = [];
-  let page = 1;
-  let totalPages = 1;
-  while (page <= totalPages) {
-    const params = new URLSearchParams({
-      words: "true",
-      word_fields: "text_uthmani",
-      translations: String(TRANSLATION_BUBENHEIM),
-      audio: String(reciterId),
-      per_page: "50",
-      page: String(page),
-    });
-    const response = await fetchImpl(`${API}/verses/by_chapter/${chapter}?${params}`, {
-      signal: options.signal,
-      headers: { Accept: "application/json" },
-    });
-    if (!response.ok) {
-      const error = new Error("quran-http");
-      error.code = response.status === 429 ? "rate" : "http";
-      throw error;
-    }
-    const data = await response.json();
-    totalPages = data.pagination?.total_pages || 1;
-    for (const verse of data.verses || []) verses.push(normalizeVerse(verse));
-    page += 1;
-  }
-  return verses;
-}
-
-/** Ein einzelner Vers, z. B. „14:41“ (Rabbenağfirlî). */
-export async function fetchVerseRecitation(key, reciterId, options = {}) {
-  const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const params = new URLSearchParams({
-    words: "true",
-    word_fields: "text_uthmani",
-    translations: String(TRANSLATION_BUBENHEIM),
-    audio: String(reciterId),
-  });
-  const response = await fetchImpl(`${API}/verses/by_key/${key}?${params}`, { headers: { Accept: "application/json" } });
-  if (!response.ok) {
-    const error = new Error("quran-http");
-    error.code = response.status === 429 ? "rate" : "http";
-    throw error;
-  }
-  return normalizeVerse((await response.json()).verse);
-}
+export const { fetchSurahRecitation, fetchVerseRecitation } = createQuranApi();

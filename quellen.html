@@ -10,7 +10,7 @@
     <link rel="canonical" href="https://qurancar.de/quellen.html" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://text.qurancar.com https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'"
     />
     <title>Quellen · QuranCar</title>
     <link rel="stylesheet" href="./css/app.css" />
@@ -31,11 +31,17 @@
       <p>Quran data provided by Quran Foundation.</p>
       <p>
         Arabischer Text, die deutsche Übersetzung, Wortzeiten und die Adresse der Audiodatei kommen über die
-        Quran.com API (<code>api.quran.com</code>, Version 4) von der Quran Foundation. Die
+        Content API der Quran Foundation (Version 4). Ein eigener Zwischenserver
+        (<code>text.qurancar.com</code>) fragt sie ab. Antwortet er nicht, lädt die Seite dieselben Daten von
+        <code>api.quran.com</code>. Die
         Audiodatei selbst wird von <code>verses.quran.com</code> geladen. Für Mahmud Khalil
         al-Husary, die lehrende Fassung von al-Husary und Muhammad at-Tablawi nennt die API
         <code>mirrors.quranicaudio.com</code>. Beides ist Inhalt der Quran Foundation. Die
         Rezitatoren sind unten genannt.
+      </p>
+      <p>
+        Wortzeiten: <a href="https://github.com/cpfair/quran-align">quran-align</a>, © 2016 Collin Fair,
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, bereitgestellt über die Quran Foundation.
       </p>
 
       <h2>Übersetzung</h2>
@@ -44,7 +50,7 @@
           Deutsch: Frank Bubenheim und Nadeem Elyas. Das Vorwort der gedruckten Ausgabe nennt als
           Herausgeber den König-Fahd-Komplex zum Druck vom Qur'an in Medina
           (King Fahd Complex for the Printing of the Holy Qur'an).
-          Anzeige über die Quran.com API (Ressource 27).
+          Anzeige über die API der Quran Foundation (Ressource 27).
         </li>
         <li>
           Türkçe: Elmalılı Muhammed Hamdi Yazır (1878–1942), Hak Dini Kur'an Dili, Erstausgabe Istanbul 1935–1938. Originaltext (nicht vereinfacht / sadeleştirilmemiş). Der Autor ist 1942 gestorben; das Werk ist gemeinfrei.
@@ -86,7 +92,7 @@
         </li>
         <li>
           Kurze Suren und Rabbenağfirlî (Quran 14:41): Text, Umschrift, deutsche Übersetzung und Rezitation
-          (Mahmud Khalil al-Husary, lehrende Fassung) über die Quran.com API der Quran Foundation.
+          (Mahmud Khalil al-Husary, lehrende Fassung) über die API der Quran Foundation.
         </li>
       </ul>
 

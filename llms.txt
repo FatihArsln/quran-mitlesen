@@ -20,7 +20,7 @@ QuranCar ist ein unabhängiges, privates Projekt und steht in keiner Verbindung 
 
 ## Quellen
 
-- Arabischer Text, deutsche Übersetzung (Bubenheim & Elyas), Wortzeiten und Rezitationen werden beim Abspielen von der Quran.com API der Quran Foundation geladen und nicht auf dieser Seite gespeichert. Quran data provided by Quran Foundation.
+- Arabischer Text, deutsche Übersetzung (Bubenheim & Elyas), Wortzeiten und Rezitationen werden beim Abspielen von der API der Quran Foundation geladen und nicht dauerhaft gespeichert. Quran data provided by Quran Foundation.
 - Türkische Übersetzung: Elmalılı Muhammed Hamdi Yazır, Hak Dini Kur'an Dili (Originaltext, gemeinfrei).
 
 ## Kontakt

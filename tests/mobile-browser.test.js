@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { chromium } from "playwright-core";
+import { CHROME } from "./support/chrome.js";
 import { startStaticServer } from "./support/static-server.js";
 
 const root = path.resolve(import.meta.dirname, "..");
-const executablePath = [process.env.CHROME_PATH, "/usr/bin/google-chrome", "/usr/bin/chromium"].find((file) => file && fs.existsSync(file));
 
 function wav(seconds, rate = 8000) {
   const samples = seconds * rate;
@@ -51,11 +50,12 @@ describe("Handy", () => {
   for (const [name, width, height] of [["hochkant", 390, 844], ["klein", 360, 640], ["quer", 844, 390]]) {
     it(`${name}: alles Wichtige ist sichtbar und lange Verse laufen mit`, { timeout: 90_000 }, async () => {
       const site = await startStaticServer(root);
-      const browser = await chromium.launch({ executablePath, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
+      const browser = await chromium.launch({ executablePath: CHROME, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
       const errors = [];
       try {
         const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: "de-DE" });
         await context.route(/verses\.quran\.com|quranicaudio|opendua/, (route) => route.fulfill({ status: 200, headers: { "content-type": "audio/wav" }, body: wav(6) }));
+        await context.route("https://text.qurancar.com/**", (route) => route.abort());
         await context.route("https://api.quran.com/**", (route) => {
           const chapter = Number(/by_chapter\/(\d+)/.exec(route.request().url())?.[1]);
           route.fulfill({ contentType: "application/json", body: JSON.stringify({ verses: [1, 2, 3].map((n) => fakeVerse(chapter, n)), pagination: { total_pages: 1 } }) });

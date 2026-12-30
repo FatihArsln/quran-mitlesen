@@ -1,0 +1,9 @@
+# Zwischenserver für die Texte (text.qurancar.com). Die Seite selbst liegt auf GitHub Pages.
+[build]
+  publish = "netlify/public"
+  # Nur neu veröffentlichen, wenn sich der Server ändert: Jede Veröffentlichung kostet Kontingent.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify netlify.toml js/quran-source.js js/quran-timing.js js/reciters.js js/surahs.js"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

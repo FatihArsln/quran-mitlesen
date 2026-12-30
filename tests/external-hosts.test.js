@@ -19,6 +19,7 @@ const SCAN = [
 ];
 const SCRIPTS = "scripts";
 const ALLOWED = new Set([
+  "text.qurancar.com",
   "api.quran.com",
   "verses.quran.com",
   "mirrors.quranicaudio.com",
@@ -70,7 +71,7 @@ function hostHits(relative, allowed) {
 }
 
 describe("Keine fremden Hosts", () => {
-  it("lässt nur Quran.com und OpenDua zu", () => {
+  it("lässt nur den Zwischenserver, Quran.com und OpenDua zu", () => {
     const hits = SCAN.flatMap((relative) => hostHits(relative, ALLOWED));
     assert.deepEqual(hits, []);
   });

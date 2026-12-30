@@ -1,37 +1,14 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { chromium } from "playwright-core";
+import { CHROME } from "./support/chrome.js";
 import { startStaticServer } from "./support/static-server.js";
 
 /*
  * Läuft ohne Netz: Quran.com-API und Vers-Audio werden im Browser ersetzt.
  * Geprüft werden Weiterhören, das X im Vollbild und „Vers 5× wiederholen“.
  */
-
-function resolveChromePath() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    "/usr/bin/google-chrome",
-    "/usr/local/bin/google-chrome",
-    "/usr/bin/chromium",
-    "/usr/bin/chromium-browser",
-  ].filter(Boolean);
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
-  }
-  for (const name of ["chromium", "google-chrome"]) {
-    try {
-      const found = execFileSync("which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-      if (found) return found;
-    } catch {
-      /* weiter */
-    }
-  }
-  throw new Error("Kein Chrome oder Chromium gefunden. CHROME_PATH setzen.");
-}
 
 /** Kurze stille WAV-Datei (0,25 s), damit „ended“ schnell kommt. */
 function silentWav(seconds = 0.25, rate = 8000) {
@@ -75,7 +52,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
   it("merkt sich die Stelle, schließt Vollbild mit X und wiederholt einen Vers 5-mal", { timeout: 90_000 }, async () => {
     const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
     const browser = await chromium.launch({
-      executablePath: resolveChromePath(),
+      executablePath: CHROME,
       headless: true,
       args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
     });
@@ -83,6 +60,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
     const audioRequests = [];
     try {
       const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
+      await context.route("https://text.qurancar.com/**", (route) => route.abort());
       await context.route("https://api.quran.com/**", (route) => {
         const match = /by_chapter\/(\d+)/.exec(route.request().url());
         const chapter = Number(match?.[1] || 1);
@@ -201,7 +179,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
   it("Surenliste füllt den Bildschirm, Antippen spielt sofort, danach nächste Sure", { timeout: 90_000 }, async () => {
     const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
     const browser = await chromium.launch({
-      executablePath: resolveChromePath(),
+      executablePath: CHROME,
       headless: true,
       args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
     });
@@ -209,6 +187,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
     try {
       const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
       await context.addInitScript(() => localStorage.setItem("quran-mitlesen.intro", "1"));
+      await context.route("https://text.qurancar.com/**", (route) => route.abort());
       await context.route("https://api.quran.com/**", (route) => {
         const match = /by_chapter\/(\d+)/.exec(route.request().url());
         const chapter = Number(match?.[1] || 1);
@@ -251,9 +230,10 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
 
   it("erster Besuch: Auto, Schriftgröße, Anleitung; Symbole ohne fehlende Schriftzeichen", { timeout: 60_000 }, async () => {
     const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
-    const browser = await chromium.launch({ executablePath: resolveChromePath(), headless: true, args: ["--no-sandbox"] });
+    const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });
     try {
       const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
+      await context.route("https://text.qurancar.com/**", (route) => route.abort());
       await context.route("https://api.quran.com/**", (route) => route.abort());
       const page = await context.newPage();
       await page.goto(site.url);
@@ -408,7 +388,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
   it("lädt den nächsten Vers vor, während der aktuelle noch läuft", { timeout: 60_000 }, async () => {
     const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
     const browser = await chromium.launch({
-      executablePath: resolveChromePath(),
+      executablePath: CHROME,
       headless: true,
       args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
     });
@@ -417,6 +397,7 @@ describe("Weiterhören, Vollbild-X und Wiederholen", () => {
     try {
       const context = await browser.newContext({ viewport: { width: 1150, height: 700 }, locale: "de-DE" });
       await context.addInitScript(() => localStorage.setItem("quran-mitlesen.intro", "1"));
+      await context.route("https://text.qurancar.com/**", (route) => route.abort());
       await context.route("https://api.quran.com/**", (route) => {
         route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fakeChapter(112, 3)) });
       });

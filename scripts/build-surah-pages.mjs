@@ -6,7 +6,7 @@
  * und kein Abruf von api.quran.com — das wäre nach den Developer Terms ein Build-Time-Bundle
  * bzw. Redistribution in einem öffentlichen Repository.
  *
- * Arabisch und Deutsch bleiben im interaktiven Mitlesen (Laufzeit über die Quran.com API).
+ * Arabisch und Deutsch bleiben im interaktiven Mitlesen (Laufzeit über die API der Quran Foundation).
  *
  *   node scripts/build-surah-pages.mjs
  */
@@ -28,7 +28,7 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://qurancar.de";
 const CSP =
-  "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
+  "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://text.qurancar.com https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -185,7 +185,7 @@ ${renderAyahs(surah, elmalili)}
           </li>
           <li>
             Arabischer Text und deutsche Übersetzung (Frank Bubenheim und Nadeem Elyas) werden nicht in diesem
-            Repository gespeichert. Sie erscheinen nur im interaktiven Mitlesen über die Quran.com API der
+            Repository gespeichert. Sie erscheinen nur im interaktiven Mitlesen über die API der
             Quran Foundation (Laufzeitabruf). Quran data provided by Quran Foundation.
           </li>
         </ul>
@@ -225,7 +225,7 @@ function renderIndexPage() {
       <p>
         Jede Sure hat eine eigene Seite mit Namen und der türkischen Übersetzung von Elmalılı (gemeinfrei).
         Arabischer Text und deutsche Übersetzung stehen im <a href="../index.html">Mitlesen</a>
-        (Laufzeit über die Quran.com API).
+        (Laufzeit über die API der Quran Foundation).
       </p>
       <ol class="surah-index-list">
 ${links}

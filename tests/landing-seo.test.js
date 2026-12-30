@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 const root = path.resolve(import.meta.dirname, "..");
 const CSP =
-  "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
+  "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://text.qurancar.com https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
 const OG_IMAGE = "https://qurancar.de/og-qurancar.jpg";
 const HREFLANG = [
   '<link rel="alternate" hreflang="de" href="https://qurancar.de/quran-im-auto-hoeren/" />',

@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { chromium } from "playwright-core";
 import { ITEMS, hasAudio, isAllowedDuaUrl } from "../js/namaz-data.js";
+import { CHROME } from "./support/chrome.js";
 import { startStaticServer } from "./support/static-server.js";
 
 const root = path.resolve(import.meta.dirname, "..");
-const executablePath = [process.env.CHROME_PATH, "/usr/bin/google-chrome", "/usr/bin/chromium"].find((file) => file && fs.existsSync(file));
 
 function wav(seconds, rate = 8000) {
   const samples = seconds * rate;
@@ -41,11 +40,12 @@ function sendAudio(route, body) {
 
 function fakeVerse(chapter, number) {
   return {
-    verse_key: `${chapter}:${number}`,
-    verse_number: number,
-    words: ["قُلْ", "هُوَ"].map((text) => ({ char_type_name: "word", text_uthmani: text, transliteration: { text: "qul" } })),
-    audio: { url: `Test/${chapter}_${number}.mp3`, segments: [[0, 1, 0, 400], [1, 2, 400, 900]] },
-    translations: [{ resource_id: 27, text: `Vers ${number}` }],
+    key: `${chapter}:${number}`,
+    number,
+    words: ["قُلْ", "هُوَ"].map((text) => ({ text, translit: "qul" })),
+    audioUrl: `https://verses.quran.com/Test/${chapter}_${number}.mp3`,
+    segments: [[0, 1, 0, 400], [1, 2, 400, 900]],
+    translations: { de: `Vers ${number}` },
   };
 }
 
@@ -54,7 +54,7 @@ async function withNamazPage(options, run) {
   const site = await startStaticServer(root);
   const args = ["--no-sandbox"];
   if (autoplayPolicy) args.push(`--autoplay-policy=${autoplayPolicy}`);
-  const browser = await chromium.launch({ executablePath, args });
+  const browser = await chromium.launch({ executablePath: CHROME, args });
   const long = wav(66);
   const short = wav(1);
   const errors = [];
@@ -62,16 +62,13 @@ async function withNamazPage(options, run) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "de-DE" });
     await context.route("https://audio.opendua.org/**", (route) => sendAudio(route, long));
     await context.route(/verses\.quran\.com|quranicaudio/, (route) => sendAudio(route, short));
-    await context.route("https://api.quran.com/**", async (route) => {
+    await context.route("https://text.qurancar.com/**", async (route) => {
       if (apiDelayMs) await new Promise((resolve) => setTimeout(resolve, apiDelayMs));
-      const url = route.request().url();
-      const key = /by_key\/(\d+):(\d+)/.exec(url);
-      const chapter = Number(/by_chapter\/(\d+)/.exec(url)?.[1]);
-      const body = key
-        ? { verse: fakeVerse(key[1], Number(key[2])) }
-        : { verses: [1, 2, 3].map((n) => fakeVerse(chapter, n)), pagination: { total_pages: 1 } };
-      route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
+      const [, kind, chapter, verse] = /\/v1\/(sure|vers)\/(\d+)\/(\d+)/.exec(route.request().url());
+      const body = kind === "vers" ? { verse: fakeVerse(chapter, Number(verse)) } : { verses: [1, 2, 3].map((n) => fakeVerse(chapter, n)) };
+      route.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
     });
+    await context.route("https://api.quran.com/**", (route) => route.abort()); // darf nicht gebraucht werden
     if (initScript) await context.addInitScript(initScript);
     await context.addInitScript(() => localStorage.setItem("quran-mitlesen.intro", "1"));
     const page = await context.newPage();

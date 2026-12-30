@@ -1,37 +1,15 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { chromium } from "playwright-core";
+import { CHROME } from "./support/chrome.js";
 import { startStaticServer } from "./support/static-server.js";
-
-function commandOnPath(name) {
-  try {
-    return execFileSync("which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
-  } catch {
-    return null;
-  }
-}
-
-function resolveChromePath() {
-  const candidates = [process.env.CHROME_PATH, "/usr/bin/google-chrome", "/usr/bin/chromium", "chromium"].filter(Boolean);
-  for (const candidate of candidates) {
-    if (candidate.includes("/")) {
-      if (fs.existsSync(candidate)) return candidate;
-      continue;
-    }
-    const found = commandOnPath(candidate);
-    if (found) return found;
-  }
-  throw new Error("Kein Chrome oder Chromium gefunden.");
-}
 
 describe("Türkçe – Elmalılı", () => {
   it("lädt die Mehl von derselben Seite und zeigt zusammengefasste Verse als einen Block", { timeout: 90_000 }, async () => {
     const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
     const browser = await chromium.launch({
-      executablePath: resolveChromePath(),
+      executablePath: CHROME,
       headless: true,
       args: ["--no-sandbox", "--disable-dev-shm-usage"],
     });
@@ -100,7 +78,7 @@ describe("Türkçe – Elmalılı", () => {
       assert.ok(focus.meal.length > 0);
       assert.deepEqual(await page.evaluate(() => window.__csp || []), []);
       for (const host of hosts) {
-        assert.ok(["api.quran.com", "verses.quran.com", "mirrors.quranicaudio.com"].includes(host), host);
+        assert.ok(["text.qurancar.com", "api.quran.com", "verses.quran.com", "mirrors.quranicaudio.com"].includes(host), host);
       }
     } finally {
       await browser.close();

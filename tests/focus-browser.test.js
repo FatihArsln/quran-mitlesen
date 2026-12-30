@@ -1,52 +1,19 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { chromium } from "playwright-core";
+import { CHROME } from "./support/chrome.js";
 import { startStaticServer } from "./support/static-server.js";
 
-function commandOnPath(name) {
-  try {
-    const found = execFileSync("which", [name], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-    return found || null;
-  } catch {
-    return null;
-  }
-}
-
-function resolveChromePath() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    "/usr/bin/google-chrome",
-    "/usr/local/bin/google-chrome",
-    "/usr/bin/chromium",
-    "/usr/bin/chromium-browser",
-    "chromium",
-  ].filter(Boolean);
-  for (const candidate of candidates) {
-    if (candidate.includes("/")) {
-      if (fs.existsSync(candidate)) return candidate;
-      continue;
-    }
-    const found = commandOnPath(candidate);
-    if (found) return found;
-  }
-  throw new Error("Kein Chrome oder Chromium gefunden. CHROME_PATH setzen.");
-}
-
-const CHROME = resolveChromePath();
 const ALLOWED_HOSTS = new Set([
+  "text.qurancar.com",
   "api.quran.com",
   "verses.quran.com",
   "mirrors.quranicaudio.com",
 ]);
 
 describe("Vollbild und Netz", () => {
-  it("blendet die Steuerung aus und fragt nur Quran.com an", { timeout: 90_000 }, async () => {
+  it("blendet die Steuerung aus und fragt nur den Zwischenserver und Quran.com an", { timeout: 90_000 }, async () => {
     const site = await startStaticServer(path.resolve(import.meta.dirname, ".."));
     const browser = await chromium.launch({
       executablePath: CHROME,

@@ -4,7 +4,7 @@ Statische Seite für den Browser im Auto (großes Querformat, Touch, Chromium). 
 
 **Adresse:** https://qurancar.de/
 
-Kein Server, kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften liegen im Repository (SIL Open Font License, `fonts/OFL-Manrope.txt` und `fonts/OFL-ScheherazadeNew.txt`). Die Seite spricht nur mit Quran.com und, auf „Namaz lernen“, mit `audio.opendua.org` (Aufnahmen CC BY 4.0, siehe `quellen.html`): Texte und Wortzeiten über `api.quran.com`, Audio je nach Rezitator über `verses.quran.com` oder `mirrors.quranicaudio.com`. Audiodateien von anderen Hosts werden nicht abgespielt. Eine Content-Security-Policy steht als Meta-Tag in jeder HTML-Seite.
+Kein Build. HTML, CSS und ES-Module, relative Pfade. Schriften liegen im Repository (SIL Open Font License, `fonts/OFL-Manrope.txt` und `fonts/OFL-ScheherazadeNew.txt`). Die Seite spricht nur mit dem eigenen Zwischenserver, Quran.com und, auf „Namaz lernen“, mit `audio.opendua.org` (Aufnahmen CC BY 4.0, siehe `quellen.html`): Texte und Wortzeiten über `text.qurancar.com` (Rückfall: `api.quran.com`), Audio je nach Rezitator über `verses.quran.com` oder `mirrors.quranicaudio.com`. Audiodateien von anderen Hosts werden nicht abgespielt. Eine Content-Security-Policy steht als Meta-Tag in jeder HTML-Seite.
 
 ## Im Auto
 
@@ -34,9 +34,9 @@ Am aktuellen Vers steht rechts oben **↻ 5×**. Antippen wiederholt diesen Vers
 
 ## Mitlesen
 
-Alle 114 Suren mit arabischem, türkischem und deutschem Namen. Rezitator wählen. Audio und Wortzeiten kommen von der Quran.com API v4 (Versdateien mit Segmenten). Arabisch in Scheherazade New, von rechts nach links. Übersetzung: **Aus**, **Deutsch** (Bubenheim & Elyas) oder **Türkçe – Elmalılı (orijinal)**. Der türkische Meal liegt im Repository (`data/tr-elmalili/`) und wird von derselben Seite geladen.
+Alle 114 Suren mit arabischem, türkischem und deutschem Namen. Rezitator wählen. Audio und Wortzeiten kommen von der API der Quran Foundation v4 (Versdateien mit Segmenten). Arabisch in Scheherazade New, von rechts nach links. Übersetzung: **Aus**, **Deutsch** (Bubenheim & Elyas) oder **Türkçe – Elmalılı (orijinal)**. Der türkische Meal liegt im Repository (`data/tr-elmalili/`) und wird von derselben Seite geladen.
 
-Zusätzlich gibt es unter [Suren](sure/) eine crawlbare Seite je Sure mit Namen und der gemeinfreien türkischen Übersetzung (Elmalılı) im HTML. Arabischer Text und deutsche Übersetzung stehen absichtlich nicht in diesen Dateien und nicht im Repository (Quran Foundation Developer Terms: kein Build-Time-Bundle / keine Redistribution in öffentlichen Repos); sie erscheinen nur im Mitlesen über die Quran.com API. Von den Suren-Seiten führt `?sure=<Nummer>` zurück in den Mitlese-Modus.
+Zusätzlich gibt es unter [Suren](sure/) eine crawlbare Seite je Sure mit Namen und der gemeinfreien türkischen Übersetzung (Elmalılı) im HTML. Arabischer Text und deutsche Übersetzung stehen absichtlich nicht in diesen Dateien und nicht im Repository (Quran Foundation Developer Terms: kein Build-Time-Bundle / keine Redistribution in öffentlichen Repos); sie erscheinen nur im Mitlesen über die API der Quran Foundation. Von den Suren-Seiten führt `?sure=<Nummer>` zurück in den Mitlese-Modus.
 
 Unten, und im Vollbild ausgeblendet: [Suren](sure/), [Im Auto](quran-im-auto-hoeren/), [Impressum](impressum.html), [Datenschutz](datenschutz.html), [Quellen](quellen.html), [Nutzung](nutzungsbedingungen.html). Der Auto-Link folgt der Oberflächensprache und führt auf [Quran im Auto hören](quran-im-auto-hoeren/), [Listen to the Quran in a car](listen-to-quran-in-car/) oder [Arabada Kur'an dinle](arabada-kuran-dinle/). Im Browser gespeichert bleiben elf Werte: Versatz, Rezitator, Übersetzung, Anleitung, Auto, Schriftgröße, Sprache, Darstellung, Wiederholungszahl, die zuletzt gespielte Stelle und die gekonnten Gebetstexte.
 
@@ -56,3 +56,21 @@ npm run build:surah-pages
 `npm test` prüft Worttiming, türkische Surensuche, die Suren-Seiten und kopflos, dass Vollbild die Steuerung ausblendet und die Seite keine fremden Hosts anfragt. `tests/resume-repeat-browser.test.js` prüft Weiterhören, das ✕ im Vollbild und „5× wiederholen“ ohne Netz (API und Audio werden im Test ersetzt).
 
 GitHub Pages wird bei einem Push auf `main` aus dem Repository-Wurzelverzeichnis veröffentlicht (`.nojekyll`, `configure-pages` mit `enablement: true`, `upload-pages-artifact`, `deploy-pages`). Repository: https://github.com/FatihArsln/quran-mitlesen
+
+## Zwischenserver für die Texte
+
+Die Content APIs der Quran Foundation brauchen Zugangsdaten, die nicht in den Browser dürfen. Deshalb holt eine Netlify Function (`netlify/functions/text.mjs`, Einstellungen in `netlify.toml`) die Texte. Fällt sie aus, lädt `js/quran-api.js` wie früher direkt von `api.quran.com`.
+
+Einrichtung, einmalig:
+
+1. In der [Developer Console](https://dev-console.quran.foundation/projects/new) eine „Backend/server app“ anlegen (Production).
+2. Bei Netlify ein **eigenes Team** anlegen: Ist das kostenlose Kontingent leer, pausieren alle Projekte des Teams. Dort dieses Repository als Projekt importieren.
+3. Im Netlify-Projekt die Umgebungsvariablen `QF_CLIENT_ID` und `QF_CLIENT_SECRET` eintragen, nur für Production. Danach neu veröffentlichen. Die Werte gehören nie ins Repository.
+4. In Netlify die Domain `text.qurancar.com` hinzufügen und bei IONOS den angezeigten CNAME setzen.
+5. Prüfen: `node scripts/check-text-server.mjs`
+
+GitHub führt denselben Test täglich aus (`.github/workflows/text-server.yml`), weil der Rückfall einen Ausfall sonst verdeckt.
+
+## Tests
+
+`npm test`. Die Browser-Tests nutzen ein installiertes Chrome oder Chromium; ein anderer Ort lässt sich mit `CHROME_PATH` angeben.

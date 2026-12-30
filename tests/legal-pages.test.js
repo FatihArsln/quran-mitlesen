@@ -15,6 +15,8 @@ const DOC_HOSTS = new Set([
   "quran.com",
   "www.ldi.nrw.de",
   "www.cloudflare.com",
+  "www.netlify.com",
+  "github.com",
   "bunny.net",
   "opendua.org",
   "creativecommons.org",
@@ -23,7 +25,7 @@ const DOC_HOSTS = new Set([
   "qurancar.de",
 ]);
 
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://text.qurancar.com https://api.quran.com; media-src https://verses.quran.com https://mirrors.quranicaudio.com; base-uri 'self'; object-src 'none'; form-action 'none'";
 
 describe("Rechtstexte", () => {
   it("nennt die Angaben aus dem Impressum und erfindet keine Telefonnummer", () => {
@@ -39,7 +41,7 @@ describe("Rechtstexte", () => {
       "Bitte nicht während der Fahrt bedienen. Die Seite ist nur im Stand bzw. für Beifahrer gedacht.",
       "Haftung für Inhalte",
       "Haftung für Links",
-      "Arabischer Qurantext, die deutsche Übersetzung und Rezitationen werden von Quran.com geladen.",
+      "Arabischer Qurantext, die deutsche Übersetzung und Rezitationen stammen von der Quran Foundation (Quran.com).",
     ]) {
       assert.ok(text.includes(needle), needle);
     }
@@ -79,7 +81,10 @@ describe("Rechtstexte", () => {
       "quran-mitlesen.theme",
       "elmalili",
       "Die türkische Übersetzung wird nicht bei Quran.com abgefragt.",
-      "Beim Laden einer Sure wird Ihre IP-Adresse an die Quran Foundation (USA) übermittelt.",
+      "Beim Abspielen wird Ihre IP-Adresse an die Audioserver der Quran Foundation (USA) übermittelt.",
+      "Netlify, Inc.",
+      "https://www.netlify.com/privacy/",
+      "text.qurancar.com",
       "Ein Angemessenheitsbeschluss oder geeignete Garantien für diese Übermittlung sind mir nicht bekannt.",
       "Die Übermittlung erfolgt nur, wenn Sie eine Sure laden oder abspielen.",
       "Einzelne Knoten können außerhalb der EU stehen, auch in den USA.",
@@ -135,7 +140,7 @@ describe("Rechtstexte", () => {
       "Quran data provided by Quran Foundation",
       "Frank Bubenheim",
       "Nadeem Elyas",
-      "Anzeige über die Quran.com API (Ressource 27).",
+      "Anzeige über die API der Quran Foundation (Ressource 27).",
       "Türkçe: Elmalılı Muhammed Hamdi Yazır (1878–1942), Hak Dini Kur'an Dili, Erstausgabe Istanbul 1935–1938. Originaltext (nicht vereinfacht / sadeleştirilmemiş). Der Autor ist 1942 gestorben; das Werk ist gemeinfrei.",
       "elmaliliorj",
       "Stichproben und einzelne Stellen (u. a. 17:50–51, 2:48, 2:51, 22:65) wurden anhand des Scans auf",
@@ -146,6 +151,8 @@ describe("Rechtstexte", () => {
       "King Fahd Complex for the Printing of the Holy Qur'an",
       "Mishari Rashid al-Afasy",
       "Mahmud Khalil al-Husary",
+      "quran-align",
+      "Collin Fair",
       "Manrope",
       "Scheherazade New",
       "SIL Open Font License",
